@@ -1,0 +1,7 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Generated inputs, outputs, and compiled algorithms
+build/
+runs/

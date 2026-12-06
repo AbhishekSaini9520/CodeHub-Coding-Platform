@@ -8,6 +8,7 @@ const userAuth = require('./routes/userAuth')
 const redisClient = require('./config/redis')
 const problemRouter = require('./routes/problemCreator')
 const submitRouter = require('./routes/submit')
+const discussRouter = require('./routes/discussion')
 const http = require("http");
 const server = http.createServer(app);
 
@@ -37,6 +38,8 @@ app.use(cors({
 app.use('/user', userAuth);
 app.use('/problem', problemRouter);
 app.use('/submission', submitRouter);
+app.use('/discuss', discussRouter);
+app.use('/discussion', discussRouter);
 
 const InitalizeConnection = async () => {
   try {

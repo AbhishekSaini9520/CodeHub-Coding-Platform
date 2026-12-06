@@ -1,10 +1,11 @@
-import { Loader2, Play, Send } from 'lucide-react';
+import { Loader2, Play, Send, Zap } from 'lucide-react';
 
 const Toolbar = ({
     language,
     onLanguageChange,
     handleRun,
     handleSubmit,
+    handleVisualize,
     runLoading,
     submitLoading
 }) => {
@@ -23,6 +24,16 @@ const Toolbar = ({
                 </select>
             </div>
             <div className="flex items-center space-x-2">
+                {/* Visualize Button */}
+                <button
+                    onClick={handleVisualize}
+                    className="flex items-center px-3 py-1.5 text-sm font-medium text-white bg-gradient-to-r from-violet-600 to-indigo-600 rounded-md hover:from-violet-500 hover:to-indigo-500 transition-all duration-200 shadow-sm hover:shadow-violet-500/30"
+                    title="Visualize code execution step-by-step with LogicLens"
+                >
+                    <Zap className="w-4 h-4 mr-1.5" />
+                    Visualize
+                </button>
+
                 <button
                     onClick={handleRun}
                     disabled={runLoading}

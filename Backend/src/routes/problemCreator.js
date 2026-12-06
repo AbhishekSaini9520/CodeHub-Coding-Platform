@@ -7,6 +7,9 @@ const { createProblem, deleteProblem, upload, updateProblem, getProblemById, get
 
 // For Admin
 problemRouter.post('/create', adminMiddware, createProblem);
+problemRouter.put('/update/:id', adminMiddware, updateProblem);
+problemRouter.put('/upload/:id',adminMiddware,upload);
+problemRouter.delete('/delete/:id', adminMiddware, deleteProblem);
 
 // For User
 problemRouter.get('/problemById/:id', getProblemById);

@@ -1,4 +1,5 @@
 import axiosInstance from "./axiosInstance";
+// const BASE_URL = "https://codingplatform-tclb.onrender.com";
 const BASE_URL = "http://localhost:4000";
 
 export const getAllProblems = async () => {
@@ -11,11 +12,13 @@ export const getAllProblems = async () => {
 };
 
 
-
 export const getProblemById = async (id) => {
     try {
+        // console.log("response is computed");
 
         const token = localStorage.getItem("token");
+
+        // const response = await axiosInstance.get(`/problem/problemById/${id}`);
 
         const response = await fetch(
             `${BASE_URL}/problem/problemById/${id}`,

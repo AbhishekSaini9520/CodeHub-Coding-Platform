@@ -139,6 +139,218 @@ const createProblem = async (req, res) => {
     }
 };
 
+const updateProblem = async (req, res) => {
+
+    const { id } = req.params;
+    // console.log(req.body);
+
+    try {
+
+        const {
+            title,
+            description,
+            difficulty,
+            tags,
+            explainTestCase,
+            visibleTestCases,
+            hiddenTestCases,
+            startCode,
+            referenceSolution,
+            problemCreator
+        } = req.body;
+
+        console.log(req.body);
+
+        const parsedTags = Array.isArray(tags) ? tags.join(",") : tags;
+        // console.log("1");
+        if (!id) {
+            return res.status(400).send("Missing ID Field");
+        }
+        // console.log("2");
+        const problem = await Problem.findById(id);
+
+        if (!problem) {
+            return res.status(404).send("Problem not found");
+        }
+
+        // Merge visible + hidden testcases
+        const allTestCases = [
+            ...(hiddenTestCases || [])
+        ].filter(
+            (test) => test && test.input !== undefined && test.output !== undefined
+        );
+        // console.log(allTestCases);
+        // console.log("3");
+        // Find C++ reference solution
+
+
+        if (allTestCases.length !== 0) {
+            const cppSolution = referenceSolution.find(
+                (sol) => sol.language === "c++"
+            );
+            // console.log("4");
+            if (!cppSolution) {
+                return res.status(400).send("C++ reference solution is required");
+            }
+            // console.log("5");
+            const { completeSolution } = cppSolution;
+
+            const languageId = getLanguageById("c++");
+
+            if (!languageId) {
+                return res.status(400).send("C++ language id not found");
+            }
+            // console.log("before submissions");
+            // Create Judge0 submissions
+            const submissions = allTestCases.map((testcase) => ({
+                source_code: completeSolution,
+                language_id: languageId,
+                stdin: testcase.input,
+                expected_output: testcase.output
+            }));
+            const submitResult = await submitBatch(submissions);
+            // console.log("after judge0");
+            if (!submitResult || !Array.isArray(submitResult)) {
+                return res.status(500).send("Judge0 submission failed");
+            }
+
+            const resultTokens = submitResult.map((value) => value.token);
+
+            const testResults = await submitToken(resultTokens);
+            // console.log("test result a gaya");
+            // console.log(testResults);
+
+            for (const test of testResults) {
+
+                if (test.status_id !== 3) {
+                    return res.status(400).json({
+                        message: "C++ reference solution failed on testcases",
+                        judgeResult: test
+                    });
+                }
+
+            }
+        }
+
+
+        // Remove Mongo _id fields
+        const cleanVisible = visibleTestCases
+            ? visibleTestCases.map(({ _id, ...rest }) => rest)
+            : problem.visibleTestCases;
+
+        const correctedCleanVisible = [...problem?.visibleTestCases, ...cleanVisible]
+        console.log("clean visible", correctedCleanVisible);
+
+        const cleanHidden = hiddenTestCases
+            ? hiddenTestCases.map(({ _id, ...rest }) => rest)
+            : problem.hiddenTestCases;
+
+        const correctedCleanHidden = [...problem?.hiddenTestCases, ...cleanHidden]
+
+        const cleanStartCode = startCode
+            ? startCode.map(({ _id, ...rest }) => rest)
+            : problem.startCode;
+
+        const cleanReference = referenceSolution
+            ? referenceSolution.map(({ _id, ...rest }) => rest)
+            : problem.referenceSolution;
+
+        const cleanExample = explainTestCase
+            ? explainTestCase.map(({ _id, ...rest }) => rest)
+            : problem.explainTestCase;
+
+        // console.log("clean example", cleanExample);
+        // console.log("before problem update");
+
+        const updatedProblem = await Problem.findByIdAndUpdate(
+            id,
+            {
+                title,
+                description,
+                difficulty,
+                tags: parsedTags,
+                explainTestCase: cleanExample,
+                visibleTestCases: correctedCleanVisible,
+                hiddenTestCases: correctedCleanHidden,
+                problemCreator
+            },
+            { new: true, runValidators: true }
+        );
+        // console.log("after problem update");
+
+        if (problem.difficulty !== difficulty) {
+
+            const oldPoints =
+                problem.difficulty === "easy" ? 3 : problem.difficulty === "medium" ? 5 : 7;
+
+            const newPoints =
+                difficulty === "easy" ? 3 : difficulty === "medium" ? 5 : 7;
+
+            const diff = newPoints - oldPoints;
+
+            // Update users who solved this problem
+            await User.updateMany(
+                { problemSolved: problem._id },
+                { $inc: { score: diff } }
+            );
+        }
+
+        // console.log("updated Problem updatedProblem");
+
+        return res.status(200).json(updatedProblem);
+
+    } catch (err) {
+
+        console.error(err);
+        return res.status(500).send("Internal Server Error: " + err.message);
+
+    }
+};
+
+const deleteProblem = async (req, res) => {
+    const { id } = req.params;
+
+    try {
+
+        if (!id)
+            return res.status(400).send("ID is Missing");
+
+        // const problem = await Problem.findById(id);
+
+
+        const deletedProblem = await Problem.findByIdAndDelete(id);
+
+        const points = deletedProblem.difficulty === "easy" ? 3 : problem.difficulty === "medium" ? 5 : 7;
+
+        if (!deletedProblem)
+            return res.status(404).send("Problem Not Found");
+
+        const submissions = await Submission.find({ problemId: id });
+
+        const userIds = [...new Set(submissions.map(sub => sub.userId.toString()))];
+
+        await Submission.deleteMany({ problemId: id });
+
+
+
+        await User.updateMany(
+            { _id: { $in: userIds } },
+            {
+                $pull: { problemSolved: id },
+                $inc: {
+                    solvedCount: -1,
+                    score: -points
+                }
+            }
+        );
+
+        res.status(200).send("Problem and related data deleted successfully");
+
+    } catch (error) {
+        res.status(500).send("Error: " + error.message);
+    }
+};
+
 const upload = async (req, res) => {
     const { id } = req.params;
 
@@ -278,4 +490,4 @@ const submittedProblem = async (req, res) => {
     }
 };
 
-module.exports = { createProblem, upload, getProblemById, getAllProblem, solvedAllProblemByUser, submittedProblem };
+module.exports = { createProblem,updateProblem,deleteProblem, upload, getProblemById, getAllProblem, solvedAllProblemByUser, submittedProblem };

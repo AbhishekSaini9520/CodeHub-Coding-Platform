@@ -1,0 +1,446 @@
+LogicLens Code Execution Visualizer
+===================================
+
+Overview
+--------
+
+LogicLens is a browser-based step-by-step code execution visualizer integrated
+into the problem-solving page. It runs the user's code locally in a Web Worker,
+records execution frames, and displays:
+
+- Read-only source code with the currently executing line highlighted.
+- Memory and variable snapshots.
+- The selected visible test case.
+- Console output accumulated during execution.
+- Step navigation, playback, reset, and playback-speed controls.
+
+The visualizer does not submit code to the backend and does not use the online
+judge. It is an educational tracing tool. Normal Run and Submit behavior remains
+separate from visualization.
+
+
+Frontend file structure
+-----------------------
+
+Frontend/src/visualizer/
+|
+|-- CodeVisualizer.jsx
+|   Main React visualizer overlay and controls.
+|
+|-- simulator.worker.js
+|   Isolated browser Worker that evaluates instrumented JavaScript and creates
+|   execution frames.
+|
+|-- visualizer.css
+|   Layout, panels, controls, memory cards, test-case display, and theme.
+|
+|-- engine/
+    |-- instrument.js
+    |   Converts source code to JavaScript and inserts tracing hooks.
+    |
+    |-- cppTranspiler.js
+    |   Converts supported C++ syntax to JavaScript.
+    |
+    |-- pythonTranspiler.js
+    |   Converts supported Python syntax to JavaScript.
+    |
+    |-- javaTranspiler.js
+        Converts supported Java syntax to JavaScript.
+
+Integration with the problem page
+---------------------------------
+
+The visualizer is opened from:
+
+Frontend/src/pages/problems/ProblemDetail.jsx
+
+The page already loads the complete problem from the backend. When the user
+clicks the Visualize button, it renders:
+
+    <CodeVisualizer
+        code={code}
+        language={language}
+        visibleTestCases={problem?.visibleTestCases || []}
+        onClose={() => setShowVisualizer(false)}
+    />
+
+The following values are passed:
+
+- code: The current contents of the Monaco code editor.
+- language: The currently selected language.
+- visibleTestCases: The problem's public test cases.
+- onClose: Callback that closes the overlay.
+
+The visualizer defaults to visible test case index 0. A test-case selector in
+the source-code pane allows the user to select another visible test case.
+Changing the selection clears the old frames, resets playback, and requires the
+user to simulate again.
+
+
+Visible test-case input
+-----------------------
+
+Each visible test case normally has this shape:
+
+    {
+        input: "5\n2 1 4 7 3",
+        output: "7"
+    }
+
+The selected case is exposed inside CodeVisualizer as:
+
+    const activeTestCase = visibleTestCases[selectedTestCase] || {};
+    const activeInput = activeTestCase.input || '';
+
+When Simulate is clicked, the input is sent to the Worker:
+
+    worker.postMessage({
+        instrumentedCode,
+        input: activeInput
+    });
+
+The Running Test Case panel shows:
+
+- Case number.
+- Input used by the current simulation.
+- Expected output from the problem.
+- Current execution event.
+
+The expected output is informational. The visualizer traces the program and
+does not replace the backend judge's correctness result.
+
+
+Execution pipeline
+------------------
+
+The complete pipeline is:
+
+1. The user edits code in the problem editor.
+2. The user opens LogicLens.
+3. ProblemDetail passes code, language, and visible test cases.
+4. The user selects a visible test case.
+5. CodeVisualizer calls instrumentCode().
+6. Non-JavaScript source is transpiled to JavaScript.
+7. Babel parses and instruments the JavaScript AST.
+8. A module Web Worker is created.
+9. The instrumented program and selected input are posted to the Worker.
+10. The Worker evaluates the program in its isolated context.
+11. Runtime hooks append execution frames.
+12. The Worker posts the completed frames back to React.
+13. CodeVisualizer renders frame 0 and enables navigation/playback.
+
+The visualizer always uses the original source code in the read-only editor.
+Transpiled code is internal and is not shown to the user.
+
+
+CodeVisualizer.jsx
+------------------
+
+Main state:
+
+- frames: Array of recorded execution frames.
+- currentStep: Index of the frame currently displayed.
+- isRunning: Whether the Worker is currently tracing.
+- isPlaying: Whether automatic playback is active.
+- speed: Playback delay in milliseconds.
+- isConsoleOpen: Whether the console panel is expanded.
+- hasSimulated: Whether a simulation has completed.
+- errorMsg: Syntax, transpilation, or runtime error text.
+- selectedTestCase: Index of the selected visible test case.
+
+Controls:
+
+- Simulate: Transpiles, instruments, and executes the current code.
+- Reset: Returns to frame 0 and pauses playback.
+- Previous: Moves one frame backward.
+- Play/Pause: Starts or pauses automatic frame playback.
+- Next: Moves one frame forward.
+- Speed slider: Changes playback delay.
+- Test case selector: Selects a public problem test case.
+- Close: Closes the visualizer overlay.
+
+Frame rendering:
+
+- currentFrame.memory is rendered as scalar, array, or object cards.
+- currentFrame.line controls Monaco line highlighting.
+- currentFrame.logs is rendered in Console Output.
+- currentFrame.event is displayed in the Running Test Case panel.
+- The previous frame is compared with the current frame to highlight changes.
+
+Arrays also display pointer-like variables such as i, j, left, right, low,
+high, start, end, mid, and minIdx when their numeric value matches an array
+index.
+
+
+instrument.js
+-------------
+
+instrumentCode(sourceCode, language) is the common preparation entry point.
+
+Language preparation:
+
+- javascript: Uses the source as-is.
+- cpp/c++: Calls transpileCpp().
+- python: Calls transpilePython().
+- java: Calls transpileJava().
+
+The resulting JavaScript is parsed using @babel/parser. Babel traversal inserts
+runtime hooks for:
+
+1. Function declarations
+   - Inserts __pushStack() at function entry.
+   - Inserts __popStack() at function exit.
+
+2. Variable declarations
+   - Records newly initialized variables with __traceVariable().
+
+3. Assignments
+   - Records assignments to identifiers and object/array roots.
+
+4. Increment and decrement expressions
+   - Records updated loop and counter variables.
+
+5. For and while loops
+   - Ensures a loop body is a block.
+   - Adds an iteration guard.
+   - Records loop variables.
+
+6. Return statements
+   - Captures the return value.
+   - Adds a return event to the frame stream.
+
+7. console.log calls
+   - Replaces console.log with __traceLog().
+
+A __loopGuard variable is inserted at the top of the generated program.
+The loop guard prevents an accidental infinite loop from freezing the Worker.
+
+
+simulator.worker.js
+-------------------
+
+The Worker owns the mutable runtime state:
+
+- executionFrames: All snapshots shown in the UI.
+- currentMemory: Latest values of tracked variables.
+- callStack: Internal function-call data used in frame events.
+- consoleLogs: Output collected so far.
+- inputTokens: Whitespace-separated tokens from the selected test case.
+- inputIndex: Next input token to consume.
+
+Runtime hooks:
+
+__traceVariable(name, value, line)
+    Clones the value into currentMemory and appends a frame.
+
+__pushStack(functionName, args, line)
+    Records a function-call event and updates the internal call stack.
+
+__popStack(returnValue, line)
+    Records a function-return event.
+
+__traceLog(line, ...args)
+    Adds formatted output to consoleLogs and appends a frame.
+
+__readInput()
+    Consumes one token from the selected visible test case. Numeric tokens are
+    converted to JavaScript numbers; other tokens remain strings.
+
+If a program reads past the supplied input, __readInput() throws:
+
+    Input exhausted while reading from the selected test case.
+
+The Worker catches runtime errors, appends an error frame, and sends the
+completed frame list back to CodeVisualizer.
+
+The current maximum frame limit is 3500. This protects the browser from
+unbounded memory usage during very large or infinite executions.
+
+
+C++ input support
+-----------------
+
+cppTranspiler.js converts supported C++ input statements to __readInput().
+
+Input:
+
+    cin >> n;
+
+Generated JavaScript:
+
+    n = __readInput();
+
+Input:
+
+    cin >> nums[i];
+
+Generated JavaScript:
+
+    nums[i] = __readInput();
+
+Input:
+
+    cin >> a >> b;
+
+Generated JavaScript:
+
+    a = __readInput();
+    b = __readInput();
+
+This makes the visualizer use the selected visible test-case input rather than
+discarding cin statements or using an empty/default input.
+
+
+C++ transpilation support
+-------------------------
+
+The C++ transpiler is line-preserving where possible so source line numbers
+remain useful in the editor.
+
+Supported conversions include:
+
+- #include and using namespace: commented out.
+- cin: converted to __readInput().
+- cout: converted to console.log().
+- endl and newline stream fragments: removed from log arguments.
+- vector<T>: converted to JavaScript arrays.
+- vector size constructor: new Array(size).fill(value).
+- .size(): .length.
+- .push_back(): .push().
+- .pop_back(): .pop().
+- .front(): [0].
+- .empty(): length === 0.
+- nullptr and NULL: null.
+- Pointer member access: -> becomes ..
+- Typed for loops: converted to JavaScript for loops.
+- Primitive declarations: converted to var declarations.
+- C++ classes and methods: converted to JavaScript classes and methods.
+- Object declarations: converted to new ClassName().
+- swap(a, b): converted to JavaScript destructuring assignment.
+- abs, max, min, sqrt, and pow: mapped to Math functions.
+- *max_element(begin, end): Math.max(...array).
+- *min_element(begin, end): Math.min(...array).
+- sort(begin, end): array.sort((a, b) => a - b).
+
+Example:
+
+    int maxi = *max_element(nums.begin(), nums.end());
+
+becomes:
+
+    var maxi = Math.max(...nums);
+
+The transpiler is an educational converter, not a complete C++ compiler. C++
+features outside its supported patterns may produce a syntax or runtime error.
+
+
+Python and Java support
+-----------------------
+
+Python and Java use the same general architecture:
+
+1. Convert supported language syntax into JavaScript.
+2. Parse the generated JavaScript with Babel.
+3. Insert the same tracing hooks.
+4. Execute in the Worker.
+
+Python support includes common indentation-based blocks, functions, classes,
+loops, conditions, print(), len(), append(), Python constants, and operators.
+
+Java support includes common Main classes, methods, System.out output,
+primitive declarations, arrays, ArrayList operations, object declarations,
+and for loops.
+
+These transpilers support common educational examples and are not intended to
+implement the complete Python or Java language specifications.
+
+
+UI and theme
+------------
+
+visualizer.css defines the full visualizer appearance:
+
+- Full-screen modal overlay.
+- Two-pane layout: source editor on the left and trace panels on the right.
+- Responsive vertical layout on small screens.
+- Memory cards for scalar, array, and object values.
+- Test-case input and expected-output cards.
+- Console output and error states.
+- Amber active-line and control accents.
+
+The visualizer uses the project's dark charcoal palette:
+
+- #1a1a1a: main background and console.
+- #1f1f1f: header and panel background.
+- #262626: pane headers and variable cards.
+- #2a2a2a: controls, arrays, and test-case fields.
+- #2f2f2f and #3a3a3a: borders and secondary surfaces.
+- #f59e0b: primary amber accent.
+
+The source editor uses Monaco Editor with the vs-dark theme. The visualizer
+theme is intentionally consistent with the rest of the application rather than
+using a separate blue GitHub-style palette.
+
+
+Error handling
+--------------
+
+Errors can occur during:
+
+- Transpilation.
+- Babel parsing.
+- Worker creation.
+- Worker execution.
+- Input consumption.
+- Maximum frame enforcement.
+
+CodeVisualizer displays errors in the error banner and adds an error message to
+the console/frame output where possible. The Worker is terminated after it
+finishes or reports an error.
+
+
+Security and execution boundary
+--------------------------------
+
+The visualizer executes generated JavaScript with eval() inside a dedicated
+browser Worker. This is intentionally separate from the main UI thread so a
+long-running visualization does not directly block React rendering.
+
+The visualizer should only execute code supplied by the current user in the
+current browser session. It must not be used as a server-side code execution
+mechanism. Backend code execution and judging continue to use the existing
+submission flow.
+
+
+Known limitations
+-----------------
+
+- The transpilers support common educational syntax, not complete language
+  specifications.
+- C++ standard-library behavior is approximated with JavaScript operations.
+- Some pointer, reference, template, iterator, macro, and overload behavior is
+  not supported.
+- Input is token-based and whitespace-separated.
+- The visible expected output is displayed but not automatically compared.
+- The Worker frame limit is 3500.
+- Large arrays and deeply nested objects may be expensive to clone and render.
+- The Monaco editor displays the original source while execution uses generated
+  JavaScript.
+- The project build warns about Worker eval usage and large bundle chunks.
+
+
+Validation
+----------
+
+The implementation has been validated with:
+
+- C++ max_element transpilation.
+- C++ scalar input.
+- C++ indexed vector input.
+- Chained C++ input such as cin >> a >> b.
+- Babel instrumentation of the generated C++ JavaScript.
+- Frontend production build using:
+
+    cd Frontend
+    npm run build
+

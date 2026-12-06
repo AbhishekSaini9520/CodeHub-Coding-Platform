@@ -1,0 +1,132 @@
+================================================================================
+CAMPUSCONNECT DISCUSSION FUNCTIONALITY INTEGRATION SUMMARY
+================================================================================
+Project: CodeHub (CodingPlatform)
+Date: October 26, 2026
+Task: Port and integrate CampusConnect discussion, solution posting, upvoting,
+      downvoting, and replies functionality into the main coding platform's
+      problem details component under a new "Discuss" tab.
+
+================================================================================
+1. FILES ADDED / CREATED
+================================================================================
+
+1.1 BACKEND FILES CREATED:
+--------------------------
+1. Backend/src/models/discussion.js
+   - Created Mongoose schema for problem discussions.
+   - Schema Fields:
+     * problemId: ObjectId ref 'problem' (indexed for fast problem-specific queries)
+     * user: ObjectId ref 'user' (discussion author)
+     * title: String (max length 300)
+     * content: String (markdown & code text)
+     * category: String enum ['Solution', 'Approach', 'Question', 'Bug/Issue', 'Discussion', 'Other']
+     * tags: [String] (flexible tagging such as C++, O(N), DP, Two Pointers)
+     * replies: Embedded array of reply objects:
+       - user: ObjectId ref 'user'
+       - text: String
+       - isVerified: Boolean (marked true for faculty/admins)
+       - timestamps: createdAt, updatedAt
+     * upvotes: Array of user ObjectIds
+     * downvotes: Array of user ObjectIds
+     * isResolved: Boolean (flag indicating if question/issue is resolved)
+     * timestamps: createdAt, updatedAt
+
+2. Backend/src/controllers/discussionController.js
+   - Implemented complete CRUD, voting, and replies management:
+     * createDiscussion: Validates problem exists, processes tags, creates post tied to user & problemId.
+     * getDiscussionsByProblem: Fetches all discussions for a problem with category filtering,
+       keyword search (across title, content, tags), and multiple sorting options (recent,
+       upvotes, replies, unresolved, oldest). Uses aggregation for score/reply count sorting.
+     * getDiscussionById: Fetches a single discussion with populated author and reply authors.
+     * updateDiscussion: Updates title, content, category, and tags (author or admin only).
+     * deleteDiscussion: Deletes discussion post (author or admin only).
+     * addReply: Adds reply to discussion, auto-setting verified status if user is admin.
+     * deleteReply: Deletes a specific reply (reply author or admin only).
+     * toggleUpvote: Toggles user upvote on post. Automatically cancels/removes downvote if switching.
+     * toggleDownvote: Toggles user downvote on post. Automatically cancels/removes upvote if switching.
+     * toggleResolve: Toggles resolution status (author or admin only).
+
+3. Backend/src/routes/discussion.js
+   - Express router exposing endpoints:
+     * GET    /discuss/problem/:problemId   (guestMiddleware - public)
+     * GET    /discuss/:id                  (guestMiddleware - public)
+     * POST   /discuss                      (userMiddleware - protected)
+     * PUT    /discuss/:id                  (userMiddleware - protected)
+     * DELETE /discuss/:id                  (userMiddleware - protected)
+     * POST   /discuss/:id/reply            (userMiddleware - protected)
+     * DELETE /discuss/:id/reply/:replyId   (userMiddleware - protected)
+     * PUT    /discuss/:id/upvote           (userMiddleware - protected)
+     * PUT    /discuss/:id/downvote         (userMiddleware - protected)
+     * PUT    /discuss/:id/resolve          (userMiddleware - protected)
+
+1.2 FRONTEND FILES CREATED:
+---------------------------
+4. Frontend/src/api/discussion.api.js
+   - Axios client wrapper methods communicating with the backend:
+     * getProblemDiscussions(problemId, params)
+     * getDiscussionById(id)
+     * createDiscussion(data)
+     * updateDiscussion(id, data)
+     * deleteDiscussion(id)
+     * addDiscussionReply(id, text)
+     * deleteDiscussionReply(id, replyId)
+     * toggleUpvoteDiscussion(id)
+     * toggleDownvoteDiscussion(id)
+     * toggleResolveDiscussion(id)
+
+5. Frontend/src/pages/problems/components/DiscussTab.jsx
+   - Full-featured, responsive React component designed to seamlessly fit the problem panel:
+     * List View:
+       - Real-time search bar (by title, tag, or content)
+       - Category filter chips (All, Solution, Approach, Question, Bug/Issue, Discussion, Other)
+       - Sorting dropdown (Newest, Most Upvoted, Most Discussed, Unresolved, Oldest)
+       - Discussion card list with live upvote/downvote buttons and net score
+       - Author avatar, name, time-ago, category badge, and reply counter
+     * Detail View:
+       - Full discussion post rendered with ReactMarkdown and formatted code blocks
+       - Category & Resolved badges
+       - Author details with role badge
+       - Upvote & Downvote buttons with active state highlighting
+       - "Mark as Resolved" action for author/admin
+       - Edit & Delete post actions for author/admin
+       - Replies section:
+         - Reply list with author picture, name, admin badge, timestamp, and delete action
+         - "Add a Reply" form with validation and quick submit
+     * Create / Edit View:
+       - Category selector
+       - Title and Tags inputs
+       - "Solution Template" one-click quick insert button (Intuition, Approach, Complexity, C++ code snippet)
+       - Markdown & code-supported content textarea
+       - Publish and Cancel controls
+
+================================================================================
+2. EXISTING FILES MODIFIED / UPDATED
+================================================================================
+
+1. Backend/src/index.js
+   - Imported discussRouter from './routes/discussion'.
+   - Mounted routes on '/discuss' and '/discussion' with cors and cookie-parser.
+
+2. Frontend/src/pages/problems/ProblemDetail.jsx
+   - Imported DiscussTab from './components/DiscussTab'.
+   - Added { id: 'discuss', label: 'Discuss' } to the tabs array alongside
+     Description, Submissions, and Editorial.
+   - Rendered <DiscussTab problemId={id} problem={problem} /> when activeLeftTab === 'discuss'.
+
+4. Backend/src/middleware/guestMiddleware.js
+   - Guarded redisClient.exists blocklist call with `if (redisClient && redisClient.isOpen)`
+     preventing requests from hanging indefinitely when Redis is disconnected in development.
+
+5. Frontend/src/pages/problems/components/DiscussTab.jsx (Updated)
+   - Replaced horizontal scrollbar with a sleek Category dropdown button (All, Solution,
+     Approach, Question, Bug/Issue, Discussion, Other) with active checkmark and click-outside handler.
+   - Enhanced 0-discussion empty state showing a clean icon, "No discussions yet" / "No matching discussions found",
+     and quick action buttons to "+ Start Discussion" or "Clear Filters".
+
+================================================================================
+3. VERIFICATION & QUALITY CHECKS
+================================================================================
+- Backend Node syntax checks passed without errors on all modified and new files.
+- Frontend build (vite build) compiled successfully with 0 errors across all 2110 modules.
+================================================================================

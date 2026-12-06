@@ -10,6 +10,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@babel/generator": "^7.29.8",
+    "@babel/parser": "^7.29.11",
+    "@babel/traverse": "^7.29.10",
     "@hookform/resolvers": "^5.2.2",
     "@monaco-editor/react": "^4.7.0",
     "@react-oauth/google": "^0.13.4",

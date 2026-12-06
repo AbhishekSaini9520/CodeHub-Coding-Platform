@@ -14,6 +14,11 @@ import Toolbar from './components/Toolbar';
 import ProblemDescription from './components/ProblemDescription';
 import SubmissionsTab from './components/SubmissionsTab';
 import CodeEditorSection from './components/CodeEditorSection';
+import Editorial from './components/Editorial';
+import DiscussTab from './components/DiscussTab';
+
+// LogicLens Code Visualizer
+import CodeVisualizer from '../../visualizer/CodeVisualizer';
 
 const ProblemDetail = () => {
     const { id } = useParams();
@@ -27,6 +32,7 @@ const ProblemDetail = () => {
     const [submitLoading, setSubmitLoading] = useState(false);
     const [runResult, setRunResult] = useState(null);
     const [submitResult, setSubmitResult] = useState(null);
+    const [showVisualizer, setShowVisualizer] = useState(false);
     const navigate = useNavigate();
     const location = useLocation();
     const { user, loadUser } = useAuth();
@@ -119,6 +125,10 @@ const ProblemDetail = () => {
         }
     };
 
+    const handleVisualize = () => {
+        setShowVisualizer(true);
+    };
+
     if (loading) {
         return (
             <div className="flex justify-center items-center min-h-screen bg-white dark:bg-[#1a1a1a] text-black dark:text-white">
@@ -137,11 +147,22 @@ const ProblemDetail = () => {
 
     return (
         <div className="flex flex-col h-[calc(100vh-64px)] overflow-hidden bg-gray-50 dark:bg-gray-950">
+            {/* LogicLens Visualizer Overlay */}
+            {showVisualizer && (
+                <CodeVisualizer
+                    code={code}
+                    language={language}
+                    visibleTestCases={problem?.visibleTestCases || []}
+                    onClose={() => setShowVisualizer(false)}
+                />
+            )}
+
             <Toolbar
                 language={language}
                 onLanguageChange={handleLanguageChange}
                 handleRun={handleRun}
                 handleSubmit={handleSubmit}
+                handleVisualize={handleVisualize}
                 runLoading={runLoading}
                 submitLoading={submitLoading}
             />
@@ -155,6 +176,8 @@ const ProblemDetail = () => {
                                 tabs={[
                                     { id: 'description', label: 'Description' },
                                     { id: 'submissions', label: 'Submissions' },
+                                    { id: 'Editorial', label: 'Editorial' },
+                                    { id: 'discuss', label: 'Discuss' }
                                 ]}
                                 activeTab={activeLeftTab}
                                 onTabChange={setActiveLeftTab}
@@ -164,6 +187,10 @@ const ProblemDetail = () => {
                                     <ProblemDescription problem={problem} />
                                 ) : activeLeftTab === 'submissions' ? (
                                     <SubmissionsTab problemId={id} />
+                                ) : activeLeftTab === 'Editorial' ? (
+                                    <Editorial problem={problem}></Editorial>
+                                ) : activeLeftTab === 'discuss' ? (
+                                    <DiscussTab problemId={id} problem={problem} />
                                 ) : null}
                             </div>
                         </div>
