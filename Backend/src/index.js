@@ -17,7 +17,7 @@ app.use(express.json({ limit: "20mb" }));
 app.use(cookieParser());
 const allowedOrigins = [
   "http://localhost:5173",
-  "https://btp-coding-platform.vercel.app",
+  // "https://btp-coding-platform.vercel.app",
 ];
 
 app.use(cors({
