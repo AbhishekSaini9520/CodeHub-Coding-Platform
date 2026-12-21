@@ -1,6 +1,4 @@
-import axiosInstance from "./axiosInstance";
-// const BASE_URL = "https://codingplatform-tclb.onrender.com";
-const BASE_URL = "http://localhost:4000";
+import axiosInstance, { BASE_URL } from "./axiosInstance";
 
 export const getAllProblems = async () => {
     try {

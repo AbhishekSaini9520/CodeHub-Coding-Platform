@@ -759,3 +759,91 @@
 
   .viz-subtitle { display: none; }
 }
+
+.viz-overlay[data-theme="light"] .viz-modal {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #1e293b;
+}
+
+.viz-overlay[data-theme="light"] .viz-header,
+.viz-overlay[data-theme="light"] .viz-pane-header {
+  background: #e2e8f0;
+  border-color: #cbd5e1;
+}
+
+.viz-overlay[data-theme="light"] .viz-title,
+.viz-overlay[data-theme="light"] .viz-pane-title,
+.viz-overlay[data-theme="light"] .viz-btn-secondary:hover:not(:disabled),
+.viz-overlay[data-theme="light"] .viz-var-value,
+.viz-overlay[data-theme="light"] .viz-array-value,
+.viz-overlay[data-theme="light"] .viz-prop-val,
+.viz-overlay[data-theme="light"] .viz-console-line {
+  color: #1e293b;
+}
+
+.viz-overlay[data-theme="light"] .viz-subtitle,
+.viz-overlay[data-theme="light"] .viz-test-case-select,
+.viz-overlay[data-theme="light"] .viz-speed-label,
+.viz-overlay[data-theme="light"] .viz-pane-header,
+.viz-overlay[data-theme="light"] .viz-step-counter,
+.viz-overlay[data-theme="light"] .viz-empty-state,
+.viz-overlay[data-theme="light"] .viz-empty-small,
+.viz-overlay[data-theme="light"] .viz-var-type,
+.viz-overlay[data-theme="light"] .viz-array-index,
+.viz-overlay[data-theme="light"] .viz-stack-idx,
+.viz-overlay[data-theme="light"] .viz-stack-args,
+.viz-overlay[data-theme="light"] .viz-test-case-label,
+.viz-overlay[data-theme="light"] .viz-toggle-btn {
+  color: #64748b;
+}
+
+.viz-overlay[data-theme="light"] .viz-editor-pane {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+
+.viz-overlay[data-theme="light"] .viz-panels {
+  background: #f1f5f9;
+}
+
+.viz-overlay[data-theme="light"] .viz-divider {
+  background: #cbd5e1;
+}
+
+.viz-overlay[data-theme="light"] .viz-test-case-select select,
+.viz-overlay[data-theme="light"] .viz-btn-secondary,
+.viz-overlay[data-theme="light"] .viz-var-box,
+.viz-overlay[data-theme="light"] .viz-array-container,
+.viz-overlay[data-theme="light"] .viz-object-container {
+  color: #334155;
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+
+.viz-overlay[data-theme="light"] .viz-btn-secondary:hover:not(:disabled),
+.viz-overlay[data-theme="light"] .viz-toggle-btn:hover {
+  background: #f1f5f9;
+}
+
+.viz-overlay[data-theme="light"] .viz-array-item,
+.viz-overlay[data-theme="light"] .viz-object-box,
+.viz-overlay[data-theme="light"] .viz-test-case-field code,
+.viz-overlay[data-theme="light"] .viz-console-content {
+  color: #334155;
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.viz-overlay[data-theme="light"] .viz-stack-frame {
+  background: #f5f3ff;
+  border-color: #ddd6fe;
+}
+
+.viz-overlay[data-theme="light"] .viz-empty-icon {
+  color: #94a3b8;
+}
+
+.viz-overlay[data-theme="light"] .viz-empty-sub {
+  color: #64748b;
+}

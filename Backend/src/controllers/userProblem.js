@@ -3,6 +3,7 @@ const Problem = require("../models/problem")
 const User = require("../models/user")
 const Submission = require("../models/submission")
 const mongoose = require("mongoose");
+const { isDeepStrictEqual } = require("node:util");
 
 
 const createProblem = async (req, res) => {
@@ -19,40 +20,36 @@ const createProblem = async (req, res) => {
             referenceSolution
         } = req.body;
 
-        console.log(explainTestCase)
-
         // =========================
         // 1️⃣ Basic Validation
         // =========================
-        console.log("checking info");
         if (!title || !description || !difficulty || !tags) {
             return res.status(400).json({ message: "Missing required fields" });
         }
-        // console.log("1");
         if (!Array.isArray(visibleTestCases) || visibleTestCases.length === 0) {
             return res.status(400).json({ message: "Visible test cases required" });
         }
-        // console.log("2");
 
         if (!Array.isArray(hiddenTestCases) || hiddenTestCases.length === 0) {
             return res.status(400).json({ message: "Hidden test cases required" });
         }
-        // console.log("3");
 
         if (!Array.isArray(referenceSolution) || referenceSolution.length === 0) {
             return res.status(400).json({ message: "Reference solution required" });
         }
 
-        if (!Array.isArray(explainTestCase) || explainTestCase.lenght === 0) {
+        if (!Array.isArray(explainTestCase) || explainTestCase.length === 0) {
             return res.status(400).json({ message: "Explain Test Case Required" })
         }
 
         // =========================
         // 2️⃣ Run Judge Validation
         // =========================
-        // console.log("info come perfect");
+        const hiddenCasesToValidate = hiddenTestCases.filter(
+            (testcase) => !testcase.generatedByGenerator
+        );
+        const allTestCases = [...visibleTestCases, ...hiddenCasesToValidate];
         for (const solution of referenceSolution) {
-            // console.log(solution);
             const { language, completeSolution } = solution;
 
             if (!language || !completeSolution) {
@@ -69,13 +66,12 @@ const createProblem = async (req, res) => {
                 });
             }
 
-            const submissions = visibleTestCases.map((testcase) => ({
+            const submissions = allTestCases.map((testcase) => ({
                 source_code: completeSolution,
                 language_id: languageId,
                 stdin: testcase.input,
                 expected_output: testcase.output
             }));
-            // console.log(submissions);
             // Call Judge0 batch
             const submitResult = await submitBatch(submissions);
 
@@ -86,7 +82,6 @@ const createProblem = async (req, res) => {
                     error: submitResult
                 });
             }
-            // console.log(submitResult);
             const resultToken = submitResult.map((value) => value.token);
 
             const testResult = await submitToken(resultToken);
@@ -96,17 +91,42 @@ const createProblem = async (req, res) => {
                     message: "Failed to fetch Judge results"
                 });
             }
-            // console.log(testResult);
-            for (const test of testResult) {
+            for (const [testIndex, test] of testResult.entries()) {
                 if (test.status_id !== 3) {
+                    const isVisibleTestCase = testIndex < visibleTestCases.length;
+                    const caseType = isVisibleTestCase ? "visible" : "hidden";
+                    const caseNumber = isVisibleTestCase
+                        ? testIndex + 1
+                        : testIndex - visibleTestCases.length + 1;
+                    console.error("Reference solution failed a test case", {
+                        language,
+                        caseType,
+                        caseNumber,
+                        status: test.status?.description || "Unknown",
+                        statusId: test.status_id,
+                        input: typeof allTestCases[testIndex]?.input === "string"
+                            ? allTestCases[testIndex].input.slice(0, 1000)
+                            : undefined,
+                        expectedOutput: typeof allTestCases[testIndex]?.output === "string"
+                            ? allTestCases[testIndex].output.slice(0, 1000)
+                            : undefined,
+                        actualOutput: typeof test.stdout === "string" ? test.stdout.slice(0, 1000) : undefined,
+                        stderr: typeof test.stderr === "string" ? test.stderr.slice(0, 2000) : undefined,
+                        compileOutput: typeof test.compile_output === "string"
+                            ? test.compile_output.slice(0, 2000)
+                            : undefined
+                    });
                     return res.status(400).json({
-                        message: "Reference solution failed test cases",
-                        failedTest: test
+                        message: `Reference solution (${language}) failed ${caseType} test case ${caseNumber}`,
+                        language,
+                        caseType,
+                        caseNumber,
+                        failedTest: test,
+                        failedTestIndex: testIndex + 1
                     });
                 }
             }
         }
-        console.log("judge0 proceed finish");
         // =========================
         // 3️⃣ Save to Database
         // =========================
@@ -118,7 +138,7 @@ const createProblem = async (req, res) => {
             tags,
             explainTestCase,
             visibleTestCases,
-            hiddenTestCases,
+            hiddenTestCases: hiddenTestCases.map(({ generatedByGenerator, ...testcase }) => testcase),
             startCode,
             referenceSolution,
             problemCreator: req.result._id
@@ -140,12 +160,8 @@ const createProblem = async (req, res) => {
 };
 
 const updateProblem = async (req, res) => {
-
     const { id } = req.params;
-    // console.log(req.body);
-
     try {
-
         const {
             title,
             description,
@@ -159,151 +175,153 @@ const updateProblem = async (req, res) => {
             problemCreator
         } = req.body;
 
-        console.log(req.body);
-
         const parsedTags = Array.isArray(tags) ? tags.join(",") : tags;
-        // console.log("1");
         if (!id) {
             return res.status(400).send("Missing ID Field");
         }
-        // console.log("2");
-        const problem = await Problem.findById(id);
 
+        const problem = await Problem.findById(id);
         if (!problem) {
             return res.status(404).send("Problem not found");
         }
 
-        // Merge visible + hidden testcases
-        const allTestCases = [
-            ...(hiddenTestCases || [])
-        ].filter(
-            (test) => test && test.input !== undefined && test.output !== undefined
+        const removeSubdocumentIds = (items) =>
+            items.map(({ _id, ...item }) => item);
+        const cleanVisible = Array.isArray(visibleTestCases)
+            ? removeSubdocumentIds(visibleTestCases)
+            : problem.visibleTestCases;
+        const cleanHidden = Array.isArray(hiddenTestCases)
+            ? removeSubdocumentIds(hiddenTestCases)
+            : problem.hiddenTestCases;
+        const cleanStartCode = Array.isArray(startCode)
+            ? removeSubdocumentIds(startCode)
+            : problem.startCode;
+        const cleanReference = Array.isArray(referenceSolution)
+            ? removeSubdocumentIds(referenceSolution)
+            : problem.referenceSolution;
+        const cleanExample = Array.isArray(explainTestCase)
+            ? removeSubdocumentIds(explainTestCase)
+            : problem.explainTestCase;
+
+        const testcaseShape = (testcases) =>
+            testcases.map(({ input, output }) => ({ input, output }));
+        const hiddenCasesChanged = !isDeepStrictEqual(
+            testcaseShape(problem.hiddenTestCases),
+            testcaseShape(cleanHidden)
         );
-        // console.log(allTestCases);
-        // console.log("3");
-        // Find C++ reference solution
+        const currentCppSolution = problem.referenceSolution.find(
+            (solution) => solution.language?.toLowerCase() === "c++"
+        );
+        const updatedCppSolution = cleanReference.find(
+            (solution) => solution.language?.toLowerCase() === "c++"
+        );
+        const cppSolutionChanged =
+            currentCppSolution?.completeSolution !== updatedCppSolution?.completeSolution;
 
-
-        if (allTestCases.length !== 0) {
-            const cppSolution = referenceSolution.find(
-                (sol) => sol.language === "c++"
-            );
-            // console.log("4");
-            if (!cppSolution) {
-                return res.status(400).send("C++ reference solution is required");
+        if ((hiddenCasesChanged || cppSolutionChanged) && cleanHidden.length > 0) {
+            if (!updatedCppSolution?.completeSolution) {
+                return res.status(400).json({ message: "C++ reference solution is required" });
             }
-            // console.log("5");
-            const { completeSolution } = cppSolution;
 
             const languageId = getLanguageById("c++");
-
-            if (!languageId) {
-                return res.status(400).send("C++ language id not found");
-            }
-            // console.log("before submissions");
-            // Create Judge0 submissions
-            const submissions = allTestCases.map((testcase) => ({
-                source_code: completeSolution,
+            const submissions = cleanHidden.map((testcase) => ({
+                source_code: updatedCppSolution.completeSolution,
                 language_id: languageId,
                 stdin: testcase.input,
                 expected_output: testcase.output
             }));
             const submitResult = await submitBatch(submissions);
-            // console.log("after judge0");
-            if (!submitResult || !Array.isArray(submitResult)) {
-                return res.status(500).send("Judge0 submission failed");
+            if (!Array.isArray(submitResult)) {
+                return res.status(502).json({ message: "Judge0 submission failed" });
             }
 
-            const resultTokens = submitResult.map((value) => value.token);
+            const testResults = await submitToken(submitResult.map((value) => value.token));
+            if (!Array.isArray(testResults)) {
+                return res.status(502).json({ message: "Failed to fetch Judge0 results" });
+            }
 
-            const testResults = await submitToken(resultTokens);
-            // console.log("test result a gaya");
-            // console.log(testResults);
-
-            for (const test of testResults) {
-
-                if (test.status_id !== 3) {
-                    return res.status(400).json({
-                        message: "C++ reference solution failed on testcases",
-                        judgeResult: test
-                    });
-                }
-
+            const failedTestIndex = testResults.findIndex((test) => test.status_id !== 3);
+            if (failedTestIndex !== -1) {
+                const failedTest = testResults[failedTestIndex];
+                console.error("C++ reference solution failed a test case while updating a problem", {
+                    language: updatedCppSolution.language,
+                    caseType: "hidden",
+                    caseNumber: failedTestIndex + 1,
+                    status: failedTest.status?.description || "Unknown",
+                    statusId: failedTest.status_id,
+                    input: typeof cleanHidden[failedTestIndex]?.input === "string"
+                        ? cleanHidden[failedTestIndex].input.slice(0, 1000)
+                        : undefined,
+                    expectedOutput: typeof cleanHidden[failedTestIndex]?.output === "string"
+                        ? cleanHidden[failedTestIndex].output.slice(0, 1000)
+                        : undefined,
+                    actualOutput: typeof failedTest.stdout === "string"
+                        ? failedTest.stdout.slice(0, 1000)
+                        : undefined,
+                    stderr: typeof failedTest.stderr === "string"
+                        ? failedTest.stderr.slice(0, 2000)
+                        : undefined,
+                    compileOutput: typeof failedTest.compile_output === "string"
+                        ? failedTest.compile_output.slice(0, 2000)
+                        : undefined
+                });
+                return res.status(400).json({
+                    message: `Reference solution (${updatedCppSolution.language}) failed hidden test case ${failedTestIndex + 1}`,
+                    language: updatedCppSolution.language,
+                    caseType: "hidden",
+                    caseNumber: failedTestIndex + 1,
+                    judgeResult: failedTest,
+                    failedTestIndex: failedTestIndex + 1
+                });
             }
         }
-
-
-        // Remove Mongo _id fields
-        const cleanVisible = visibleTestCases
-            ? visibleTestCases.map(({ _id, ...rest }) => rest)
-            : problem.visibleTestCases;
-
-        const correctedCleanVisible = [...problem?.visibleTestCases, ...cleanVisible]
-        console.log("clean visible", correctedCleanVisible);
-
-        const cleanHidden = hiddenTestCases
-            ? hiddenTestCases.map(({ _id, ...rest }) => rest)
-            : problem.hiddenTestCases;
-
-        const correctedCleanHidden = [...problem?.hiddenTestCases, ...cleanHidden]
-
-        const cleanStartCode = startCode
-            ? startCode.map(({ _id, ...rest }) => rest)
-            : problem.startCode;
-
-        const cleanReference = referenceSolution
-            ? referenceSolution.map(({ _id, ...rest }) => rest)
-            : problem.referenceSolution;
-
-        const cleanExample = explainTestCase
-            ? explainTestCase.map(({ _id, ...rest }) => rest)
-            : problem.explainTestCase;
-
-        // console.log("clean example", cleanExample);
-        // console.log("before problem update");
 
         const updatedProblem = await Problem.findByIdAndUpdate(
             id,
             {
-                title,
-                description,
-                difficulty,
-                tags: parsedTags,
+                title: title ?? problem.title,
+                description: description ?? problem.description,
+                difficulty: difficulty ?? problem.difficulty,
+                tags: parsedTags ?? problem.tags,
                 explainTestCase: cleanExample,
-                visibleTestCases: correctedCleanVisible,
-                hiddenTestCases: correctedCleanHidden,
-                problemCreator
+                visibleTestCases: cleanVisible,
+                hiddenTestCases: cleanHidden,
+                startCode: cleanStartCode,
+                referenceSolution: cleanReference,
+                problemCreator: problemCreator || problem.problemCreator
             },
             { new: true, runValidators: true }
         );
-        // console.log("after problem update");
-
-        if (problem.difficulty !== difficulty) {
-
-            const oldPoints =
-                problem.difficulty === "easy" ? 3 : problem.difficulty === "medium" ? 5 : 7;
-
-            const newPoints =
-                difficulty === "easy" ? 3 : difficulty === "medium" ? 5 : 7;
-
-            const diff = newPoints - oldPoints;
-
-            // Update users who solved this problem
-            await User.updateMany(
-                { problemSolved: problem._id },
-                { $inc: { score: diff } }
-            );
+        if (!updatedProblem) {
+            return res.status(404).send("Problem not found");
         }
 
-        // console.log("updated Problem updatedProblem");
+        if (problem.difficulty !== updatedProblem.difficulty) {
+            const oldPoints =
+                problem.difficulty === "easy" ? 3 : problem.difficulty === "medium" ? 5 : 7;
+            const newPoints =
+                updatedProblem.difficulty === "easy"
+                    ? 3
+                    : updatedProblem.difficulty === "medium"
+                        ? 5
+                        : 7;
+            const diff = newPoints - oldPoints;
+
+            if (diff !== 0) {
+                await User.updateMany(
+                    { problemSolved: problem._id },
+                    { $inc: { score: diff } }
+                );
+            }
+        }
 
         return res.status(200).json(updatedProblem);
-
     } catch (err) {
-
-        console.error(err);
-        return res.status(500).send("Internal Server Error: " + err.message);
-
+        console.error("Failed to update problem:", err);
+        return res.status(500).json({
+            message: "Failed to update problem",
+            error: err.message
+        });
     }
 };
 
@@ -370,7 +388,7 @@ const upload = async (req, res) => {
         return res.send("Ytlink Updated");
 
     } catch (err) {
-        console.log(err);
+        console.error("Failed to upload problem video:", err);
         return res.status(500).send("Internal Server Error: " + err.message);
     }
 };
@@ -382,11 +400,8 @@ const getProblemById = async (req, res) => {
         if (!id)
             res.send("ID is Missing");
 
-        // console.log(id);
-
         const getProblem = await Problem.findById(id).select('title description difficulty tags visibleTestCases startCode referenceSolution ytlink explainTestCase');
         // for not selection then do this .select('~hiddenTestCases');
-        // console.log(getProblem)
 
         if (!getProblem)
             res.status(404).send("Problem is Missing");
@@ -477,7 +492,6 @@ const submittedProblem = async (req, res) => {
         const ans = await Submission.find({ userId, problemId });
 
         return res.status(200).json(ans);
-        // console.log(ans);
 
         // if (ans.length == 0)
         //     res.status(200).send("No Submission is persent");

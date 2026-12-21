@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { getSubmissions } from '../../../api/submission.api';
 import { Loader2, CheckCircle, XCircle, Clock, Database } from 'lucide-react';
 
-const SubmissionsTab = ({ problemId }) => {
+const SubmissionsTab = ({ problemId, onSelectSubmission }) => {
     const [submissions, setSubmissions] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -73,16 +73,21 @@ const SubmissionsTab = ({ problemId }) => {
                         {[...submissions].reverse().map((sub) => (
                             <tr key={sub._id} className="border-b border-gray-200 dark:border-[#2f2f2f] hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
                                 <td className="py-4 px-4">
-                                    <div className="flex items-center space-x-2">
-                                        {sub.status === 'accepted' ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => onSelectSubmission?.(sub)}
+                                        className="flex items-center space-x-2 text-left"
+                                        aria-label={`View test results for ${sub.status} submission`}
+                                    >
+                                        {sub.status?.toLowerCase() === 'accepted' ? (
                                             <CheckCircle className="w-4 h-4 text-green-500" />
                                         ) : (
                                             <XCircle className="w-4 h-4 text-red-500" />
                                         )}
-                                        <span className={`font-medium ${sub.status === 'accepted' ? 'text-green-600' : 'text-red-600'}`}>
-                                            {sub.status.charAt(0).toUpperCase() + sub.status.slice(1)}
+                                        <span className={`font-medium ${sub.status?.toLowerCase() === 'accepted' ? 'text-green-600' : 'text-red-600'}`}>
+                                            {sub.status ? sub.status.charAt(0).toUpperCase() + sub.status.slice(1) : 'Unknown'}
                                         </span>
-                                    </div>
+                                    </button>
                                 </td>
                                 <td className="py-4 px-4 text-sm text-gray-700 dark:text-gray-300">
                                     {sub.language}

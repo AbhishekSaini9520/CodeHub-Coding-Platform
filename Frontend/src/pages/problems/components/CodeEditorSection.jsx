@@ -17,29 +17,65 @@ const CodeEditorSection = ({ language, code, setCode }) => {
 
     const handleEditorWillMount = (monaco) => {
         // Define Dark Theme
-        monaco.editor.defineTheme('github-dark', {
+
+        monaco.editor.defineTheme('codechef-dark', {
             base: 'vs-dark',
             inherit: true,
-            rules: [],
+
+            rules: [
+                { token: 'comment', foreground: '6A9955', fontStyle: 'italic' },
+                { token: 'keyword', foreground: 'C586C0' },
+                { token: 'string', foreground: 'CE9178' },
+                { token: 'number', foreground: 'B5CEA8' },
+                { token: 'function', foreground: 'DCDCAA' },
+                { token: 'variable', foreground: '9CDCFE' },
+                { token: 'type', foreground: '4EC9B0' },
+                { token: 'type.identifier', foreground: '4EC9B0' },
+                { token: 'operator', foreground: 'D4D4D4' },
+                { token: 'keyword.directive', foreground: 'C586C0' },
+                { token: 'constant', foreground: '4FC1FF' },
+            ],
+
             colors: {
-                'editor.background': '#111827',
-                'editor.foreground': '#e5e7eb',
-                'editorLineNumber.foreground': '#6b7280',
-                'editorLineNumber.activeForeground': '#d1d5db',
-                'editor.lineHighlightBackground': '#1f2937',
-                'editorCursor.foreground': '#60a5fa',
-                'editor.selectionBackground': '#2563eb55',
-                'editor.inactiveSelectionBackground': '#2563eb22',
-                'editorIndentGuide.background1': '#37415188',
-                'editorIndentGuide.activeBackground1': '#9ca3af99'
+                'editor.background': '#1E1E1E',
+                'editor.foreground': '#D4D4D4',
+                'editorLineNumber.foreground': '#858585',
+                'editorLineNumber.activeForeground': '#C6C6C6',
+                'editor.lineHighlightBackground': '#2A2D2E',
+                'editorCursor.foreground': '#AEAFAD',
+                'editor.selectionBackground': '#264F78',
+                'editor.inactiveSelectionBackground': '#3A3D41',
+                'editorIndentGuide.background1': '#404040',
+                'editorIndentGuide.activeBackground1': '#707070',
+                'editorBracketMatch.background': '#00640033',
+                'editorBracketMatch.border': '#888888',
+                'scrollbarSlider.background': '#79797966',
+                'scrollbarSlider.hoverBackground': '#646464B3',
+                'scrollbarSlider.activeBackground': '#BFBFBF66',
+                'editorGutter.background': '#1E1E1E',
+                'editorWhitespace.foreground': '#3B3B3B'
             }
         });
+
 
         // Define Light Theme
         monaco.editor.defineTheme('github-light', {
             base: 'vs',
             inherit: true,
             rules: [],
+            rules: [
+                { token: 'comment', foreground: '6A9955', fontStyle: 'italic' },
+                { token: 'keyword', foreground: 'C586C0' },
+                { token: 'string', foreground: 'CE9178' },
+                { token: 'number', foreground: 'B5CEA8' },
+                { token: 'function', foreground: 'DCDCAA' },
+                { token: 'variable', foreground: '9CDCFE' },
+                { token: 'type', foreground: '4EC9B0' },
+                { token: 'type.identifier', foreground: '4EC9B0' },
+                { token: 'operator', foreground: 'D4D4D4' },
+                { token: 'keyword.directive', foreground: 'C586C0' },
+                { token: 'constant', foreground: '4FC1FF' },
+            ],
             colors: {
                 'editor.background': '#ffffff',
                 'editor.foreground': '#111827',
@@ -61,7 +97,7 @@ const CodeEditorSection = ({ language, code, setCode }) => {
                 <Editor
                     height="100%"
                     language={normalizeLanguage(language)}
-                    theme={isDarkMode ? 'github-dark' : 'github-light'}
+                    theme={isDarkMode ? 'codechef-dark' : 'github-light'}
                     value={code}
                     beforeMount={handleEditorWillMount}
                     onChange={(value) => setCode(value ?? '')}
@@ -77,7 +113,7 @@ const CodeEditorSection = ({ language, code, setCode }) => {
                         cursorSmoothCaretAnimation: 'on',
                         smoothScrolling: true,
                         mouseWheelZoom: true,
-                        renderLineHighlight: 'gutter',
+                        renderLineHighlight: 'line',
                         lineNumbersMinChars: 3,
                         lineDecorationsWidth: 10,
                         tabSize: 4,

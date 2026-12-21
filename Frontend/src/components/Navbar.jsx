@@ -127,6 +127,9 @@ const Navbar = () => {
               >
                 Problems
               </NavLink>
+              <NavLink to="/leaderboard" className={desktopNavClass}>
+                Leaderboard
+              </NavLink>
               
             </div>
           </div>
@@ -255,6 +258,13 @@ const Navbar = () => {
               onClick={() => setMobileMenuOpen(false)}
             >
               Problems
+            </NavLink>
+            <NavLink
+              to="/leaderboard"
+              className={mobileNavClass}
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Leaderboard
             </NavLink>
 
             {!user && (

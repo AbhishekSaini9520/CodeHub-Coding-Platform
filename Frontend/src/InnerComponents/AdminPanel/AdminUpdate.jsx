@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Loader2 } from "lucide-react";
 import axiosInstance from "../../api/axiosInstance";
 
 const AdminUpdate = () => {
@@ -7,6 +8,8 @@ const AdminUpdate = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedProblem, setSelectedProblem] = useState(null);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const updateInProgress = useRef(false);
 
   useEffect(() => {
     fetchProblems();
@@ -100,7 +103,10 @@ const AdminUpdate = () => {
 
   // Update problem
   const handleUpdate = async () => {
+    if (updateInProgress.current || !selectedProblem) return;
 
+    updateInProgress.current = true;
+    setIsUpdating(true);
     try {
 
       const updatedProblem = {
@@ -119,15 +125,24 @@ const AdminUpdate = () => {
       alert("Problem updated successfully!");
 
       setSelectedProblem(null);
-      fetchProblems();
+      await fetchProblems();
 
     } catch (err) {
 
-      console.error(err.message);
-      setError("Failed to update problem");
+      const responseData = err.response?.data;
+      const message =
+        responseData?.message ||
+        responseData?.error ||
+        (typeof responseData === "string" ? responseData : null) ||
+        err.message ||
+        "Failed to update problem";
+      console.error("Failed to update problem:", message);
+      setError(message);
 
+    } finally {
+      updateInProgress.current = false;
+      setIsUpdating(false);
     }
-
   };
 
   if (loading) {
@@ -478,14 +493,17 @@ const AdminUpdate = () => {
 
               <button
                 onClick={handleUpdate}
-                className="bg-green-600 hover:bg-green-700 px-6 py-2 rounded-md"
+                disabled={isUpdating}
+                className="bg-green-600 hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-70 px-6 py-2 rounded-md inline-flex items-center gap-2"
               >
-                Save Update
+                {isUpdating && <Loader2 size={16} className="animate-spin" />}
+                {isUpdating ? "Updating..." : "Save Update"}
               </button>
 
               <button
                 onClick={() => setSelectedProblem(null)}
-                className="bg-gray-600 hover:bg-gray-700 px-6 py-2 rounded-md"
+                disabled={isUpdating}
+                className="bg-gray-600 hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-70 px-6 py-2 rounded-md"
               >
                 Cancel
               </button>

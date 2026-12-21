@@ -17,31 +17,37 @@ SEED = None
 
 # ========== ARRAY GENERATOR ==========
 
-def generate_array(case_index=0):
+def generate_array(
+    case_index=0,
+    mode=MODE,
+    max_size=N,
+    low=LOW,
+    high=HIGH,
+    seed=SEED,
+):
 
-    seed = None if SEED is None else SEED + case_index
-    rng = random.Random(seed)
+    case_seed = None if seed is None else seed + case_index
+    rng = random.Random(case_seed)
 
-    # Random size between 1 and N for every test case
-    n = rng.randint(1, N)
+    n = rng.randint(1, max_size)
 
-    if MODE == "random":
-        if LOW > HIGH:
+    if mode == "random":
+        if low > high:
             raise ValueError("LOW must not exceed HIGH")
 
-        return [rng.randint(LOW, HIGH) for _ in range(n)]
+        return [rng.randint(low, high) for _ in range(n)]
 
-    elif MODE == "permutation-zero":
+    elif mode == "permutation-zero":
         arr = list(range(n))
         rng.shuffle(arr)
         return arr
 
-    elif MODE == "permutation-one":
+    elif mode == "permutation-one":
         arr = list(range(1, n + 1))
         rng.shuffle(arr)
         return arr
 
-    elif MODE == "single-outlier":
+    elif mode == "single-outlier":
         single = rng.randint(1, n)
         arr = []
 
@@ -55,7 +61,7 @@ def generate_array(case_index=0):
         return arr
 
     else:
-        raise ValueError("Invalid MODE")
+        raise ValueError(f"Invalid MODE: {mode}")
 
 
 if N < 1 or COUNT < 1:

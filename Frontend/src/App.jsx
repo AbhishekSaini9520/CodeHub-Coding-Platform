@@ -7,6 +7,7 @@ import ProblemList from './pages/problems/ProblemList';
 import ProblemDetail from './pages/problems/ProblemDetail';
 import Profile from './pages/Profile';
 import Dashboard from './pages/Dashboard';
+import Leaderboard from './pages/Leaderboard';
 import CreateProblem from './InnerComponents/AdminPanel/CreateProblem.jsx';
 import AdminDelete from './InnerComponents/AdminPanel/AdminDelete.jsx';
 import AdminUpdate from './InnerComponents/AdminPanel/AdminUpdate.jsx';
@@ -41,6 +42,7 @@ function App() {
 						<Route path="/problems/:id" element={<ProblemDetail />} />
 						<Route path="/profile" element={<Profile />} />
 						<Route path="/dashboard" element={<Dashboard />} />
+						<Route path="/leaderboard" element={<Leaderboard />} />
 						<Route path="/admin" element={<Admin />} />
 						<Route path="/admin/create" element={<CreateProblem />} />
 						<Route path="/admin/delete" element={<AdminDelete />} />

@@ -1,6 +1,7 @@
 const User = require("../models/user");
 const Problem = require("../models/problem");
 const Submission = require("../models/submission");
+// const { getLanguageById, submitBatch, submitToken } = require("../utils/problemUtilityLocal");
 const { getLanguageById, submitBatch, submitToken } = require("../utils/problemUtility");
 
 const submitCode = async (req, res) => {
@@ -35,20 +36,32 @@ const submitCode = async (req, res) => {
 
         const languageId = await getLanguageById(language);
         // console.log(languageId)
+        // const submissions = problem.hiddenTestCases.map((testcase) => ({
+        //     source_code: code,
+        //     language_id: languageId,
+        //     stdin: testcase.input,
+        //     expected_output: testcase.output
+        // }));
         const submissions = problem.hiddenTestCases.map((testcase) => ({
             source_code: code,
             language_id: languageId,
             stdin: testcase.input,
-            expected_output: testcase.output
+            expected_output: testcase.output,
+            enable_per_process_and_thread_time_limit: true,
+            enable_per_process_and_thread_memory_limit: true
         }));
         // console.log(submissions)
 
         const submitResult = await submitBatch(submissions);
-        console.log("afterbatch")
+        // console.log("afterbatch")
+        // console.log(submitResult)
         //extract token
         const resultToken = submitResult.map((value) => value.token);
+        // console.log(resultToken)
         //submit token
         const testResult = await submitToken(resultToken);
+
+        console.log(testResult)
 
         let testCasesPassed = 0;
         let runtime = 0;
@@ -57,6 +70,12 @@ const submitCode = async (req, res) => {
         let errorMessage = null;
 
         for (const test of testResult) {
+            // console.log("status id " , test.status_id);
+            // console.log("stdin: " , test.stdin);
+            // console.log("expected output: " , test.expected_output);
+            // console.log("stdout: " , test.stdout);
+            // console.log("stderr: " , test.stderr);
+
             if (test.status_id == 3) {
                 testCasesPassed++;
                 runtime = runtime + parseFloat(test.time);
@@ -79,8 +98,11 @@ const submitCode = async (req, res) => {
         submittedResult.errorMessage = errorMessage;
         submittedResult.runtime = runtime;
         submittedResult.memory = memory;
-
+        submittedResult.testResults = testResult;
+        // console.log("submittedResult",{ ...submittedResult.toObject()});
         await submittedResult.save();
+
+        console.log("save result ");
 
         // If everything is perfect then i need to store this in my problemSolved in user schema
 
@@ -141,23 +163,36 @@ const runCode = async (req, res) => {
         // baki sari cheeje hm jude0 ke answer lane ke baad karenge
         const languageId = await getLanguageById(language);
 
+        // const submissions = problem.visibleTestCases.map((testcase) => ({
+        //     source_code: code,
+        //     language_id: languageId,
+        //     stdin: testcase.input,
+        //     expected_output: testcase.output
+        // }));
         const submissions = problem.visibleTestCases.map((testcase) => ({
             source_code: code,
             language_id: languageId,
             stdin: testcase.input,
-            expected_output: testcase.output
+            expected_output: testcase.output,
+            enable_per_process_and_thread_time_limit: true,
+            enable_per_process_and_thread_memory_limit: true
         }));
-
+        // console.log(submissions)
         const submitResult = await submitBatch(submissions);
+        // console.log(1);
+        // console.log(submitResult)
         //extract token
         const resultToken = submitResult.map((value) => value.token);
         //submit token
+        console.log(2);
         const testResult = await submitToken(resultToken);
-
+        console.log(3);
+        console.log(testResult)
         res.status(201).send(testResult);
 
     }
     catch (err) {
+        console.log(err.message);
         res.status(500).send("Internal Server Error" + err);
     }
 

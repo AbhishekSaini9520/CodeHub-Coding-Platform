@@ -1,5 +1,3 @@
-import ReactMarkdown from 'react-markdown';
-
 const ProblemDescription = ({ problem }) => {
     if (!problem) return null;
 
@@ -14,8 +12,8 @@ const ProblemDescription = ({ problem }) => {
                     {problem.difficulty}
                 </span>
             </div>
-            <div className="prose prose-lg dark:prose-invert max-w-none mb-6">
-                <ReactMarkdown>{problem.description}</ReactMarkdown>
+            <div className="prose prose-lg dark:prose-invert max-w-none mb-6 whitespace-pre-wrap">
+                {problem.description}
             </div>
 
             {problem.explainTestCase && problem.explainTestCase.map((testCase, index) => (

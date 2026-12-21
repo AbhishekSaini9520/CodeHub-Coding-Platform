@@ -1,5 +1,4 @@
-// const BASE_URL = "https://codingplatform-tclb.onrender.com";
-const BASE_URL = "http://localhost:4000";
+import { BASE_URL } from "./axiosInstance";
 
 export const runCode = async (problemId, code, language) => {
     try {

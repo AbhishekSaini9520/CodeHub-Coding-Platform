@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import Editor from '@monaco-editor/react';
+import { useTheme } from '../context/themeContext';
 import { instrumentCode } from './engine/instrument';
 import {
   Play,
@@ -14,6 +15,8 @@ import {
   X,
   Zap,
   AlertTriangle,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import './visualizer.css';
 
@@ -34,6 +37,7 @@ const LANG_DISPLAY = {
 };
 
 const CodeVisualizer = ({ code, language, visibleTestCases = [], onClose }) => {
+  const { theme, toggleTheme } = useTheme();
   const [frames, setFrames] = useState([]);
   const [currentStep, setCurrentStep] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
@@ -177,7 +181,7 @@ const CodeVisualizer = ({ code, language, visibleTestCases = [], onClose }) => {
   });
 
   return (
-    <div className="viz-overlay">
+    <div className="viz-overlay" data-theme={theme}>
       <div className="viz-modal">
         {/* Header */}
         <div className="viz-header">
@@ -233,6 +237,17 @@ const CodeVisualizer = ({ code, language, visibleTestCases = [], onClose }) => {
             </button>
             <button onClick={handleStepForward} disabled={currentStep >= frames.length - 1 || isPlaying} className="viz-btn viz-btn-secondary" title="Step forward">
               <ChevronRight size={14} />
+            </button>
+
+            <div className="viz-divider" />
+
+            <button
+              onClick={toggleTheme}
+              className="viz-btn viz-btn-secondary"
+              title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+            >
+              {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
             </button>
 
             <div className="viz-divider" />
@@ -293,7 +308,7 @@ const CodeVisualizer = ({ code, language, visibleTestCases = [], onClose }) => {
                 height="100%"
                 language={langKey}
                 value={code}
-                theme="vs-dark"
+                theme={theme === 'dark' ? 'vs-dark' : 'vs'}
                 onMount={(editor) => { editorRef.current = editor; }}
                 options={{
                   readOnly: true,

@@ -23,7 +23,7 @@ const submissionSchema = new Schema({
   },
   status: {
     type: String,
-    enum: ['pending', 'accepted', 'wrong', 'error'],
+    enum: ['pending', 'accepted', 'Wrong Answer', 'Error', "In Queue", "Processing", "Accepted", "Time Limit Exceeded","Compilation Error","Runtime Error (SIGSEGV)","Runtime Error (SIGXFSZ)","Runtime Error (SIGFPE)","Runtime Error (SIGABRT)","Runtime Error (NZEC)","Runtime Error (Other)","Internal Error","Exec Format Error"],
     default: 'pending'
   },
   runtime: {
@@ -45,6 +45,10 @@ const submissionSchema = new Schema({
   testCasesTotal: {  // Recommended addition
     type: Number,
     default: 0
+  },
+  testResults: {
+    type: [Schema.Types.Mixed],
+    default: []
   }
 }, { 
   timestamps: true

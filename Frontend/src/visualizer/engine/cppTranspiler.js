@@ -31,6 +31,11 @@ export function transpileCpp(cppCode) {
       continue;
     }
 
+    if (/^(?:(?:std::)?(?:ios_base|ios)::sync_with_stdio|(?:std::)?cin\.tie)\s*\(/.test(trimmed)) {
+      transformedLines.push('// ' + trimmed);
+      continue;
+    }
+
     // Skip empty lines and comments as-is
     if (!trimmed || trimmed.startsWith('//')) {
       transformedLines.push(line);
@@ -40,6 +45,15 @@ export function transpileCpp(cppCode) {
     // 2. Access modifiers (public:, private:, protected:) → comment out
     if (/^\s*(?:public|private|protected)\s*:\s*$/.test(line)) {
       transformedLines.push('// ' + trimmed);
+      continue;
+    }
+
+    const guardedInputMatch = trimmed.match(
+      /^if\s*\(\s*!\s*\(\s*(?:std::)?cin\s*>>\s*([A-Za-z_][A-Za-z0-9_]*(?:\[[^\]]+\])?)\s*\)\s*\)\s*return\s+[^;]+;\s*$/
+    );
+    if (guardedInputMatch) {
+      const indentation = line.slice(0, line.length - line.trimStart().length);
+      transformedLines.push(`${indentation}${guardedInputMatch[1]} = __readInput();`);
       continue;
     }
 
@@ -79,6 +93,10 @@ export function transpileCpp(cppCode) {
     line = line.replace(/\.front\(\)/g, '[0]');
     line = line.replace(/\.back\(\)/g, '[this.length - 1]');
     line = line.replace(/\.empty\(\)/g, '.length === 0');
+    line = line.replace(
+      /\(\s*(?:int|long(?:\s+long)?|short|char|float|double)\s*\)\s*([A-Za-z_][A-Za-z0-9_]*(?:(?:\.[A-Za-z_][A-Za-z0-9_]*)|(?:\([^()]*\))|(?:\[[^\]]*\]))*)/g,
+      'Number($1)'
+    );
 
     // 6. Common iterator-based algorithms
     line = line.replace(
@@ -108,14 +126,20 @@ export function transpileCpp(cppCode) {
     line = line.replace(/(?<!\.)\bmin\s*\(/g, 'Math.min(');
     line = line.replace(/\bsqrt\s*\(/g, 'Math.sqrt(');
     line = line.replace(/\bpow\s*\(/g, 'Math.pow(');
+    line = line.replace(
+      /(\b[A-Za-z_][A-Za-z0-9_]*\s*\+\s*)\(([^()]+)\)\s*\/\s*([0-9A-Za-z_]+)/g,
+      (_, prefix, numerator, denominator) => `${prefix}Math.floor((${numerator}) / (${denominator}))`
+    );
     // integer division: a / b with explicit cast or known int context
-    line = line.replace(/=\s*([^;=<>!]+?)\s*\/\s*([0-9a-zA-Z_\.\(\)]+)\s*;/g, (m, g1, g2) => {
-      // Only apply Math.floor if it looks like integer division (not float ops)
-      if (!g1.includes('.') && !g2.includes('.')) {
-        return `= Math.floor((${g1.trim()}) / (${g2.trim()}));`;
-      }
-      return m;
-    });
+    if (!line.includes('Math.floor(')) {
+      line = line.replace(/=\s*([^;=<>!]+?)\s*\/\s*([0-9a-zA-Z_\.\(\)]+)\s*;/g, (m, g1, g2) => {
+        // Only apply Math.floor if it looks like integer division (not float ops)
+        if (!g1.includes('.') && !g2.includes('.')) {
+          return `= Math.floor((${g1.trim()}) / (${g2.trim()}));`;
+        }
+        return m;
+      });
+    }
 
     // 10. Constructor syntax: Node(int v) : val(v), next(nullptr) {}
     const ctorInitMatch = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*\((.*?)\)\s*:\s*(.*?)\s*\{/);

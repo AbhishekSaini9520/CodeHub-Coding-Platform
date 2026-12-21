@@ -39,7 +39,8 @@ const problemSchema = z.object({
   hiddenTestCases: z.array(
     z.object({
       input: z.string().min(1),
-      output: z.string().min(1)
+      output: z.string().min(1),
+      generatedByGenerator: z.boolean().optional()
     })
   ).min(1),
 
@@ -65,12 +66,32 @@ function CreateProblem() {
   const [collapsedVisible, setCollapsedVisible] = useState({})
   const [collapsedHidden, setCollapsedHidden] = useState({})
   const [collapsedExample, setCollapsedExample] = useState({})
+  const [generatorType, setGeneratorType] = useState('Array');
+  const [generatorMode, setGeneratorMode] = useState('random');
+  const [generatorConfig, setGeneratorConfig] = useState({
+    count: '5',
+    n: '100',
+    low: '1',
+    high: '1000',
+    arrayExtraCount: '0',
+    arrayExtras: [],
+    variableCount: '2',
+    variables: [
+      { low: '1', high: '100' },
+      { low: '1', high: '100' }
+    ],
+    seed: ''
+  });
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [generatorError, setGeneratorError] = useState(null);
+  const [generatorMessage, setGeneratorMessage] = useState(null);
+  const [generatedAlgorithmCode, setGeneratedAlgorithmCode] = useState(null);
 
   const {
     register,
     control,
-    handleSubmit,
-    formState: { errors }
+    getValues,
+    handleSubmit
   } = useForm({
     resolver: zodResolver(problemSchema),
     defaultValues: {
@@ -88,7 +109,7 @@ function CreateProblem() {
   const { fields: visibleFields, append: appendVisible, remove: removeVisible } =
     useFieldArray({ control, name: 'visibleTestCases' });
 
-  const { fields: hiddenFields, append: appendHidden, remove: removeHidden } =
+  const { fields: hiddenFields, append: appendHidden, remove: removeHidden, replace: replaceHidden } =
     useFieldArray({ control, name: 'hiddenTestCases' });
 
   const { fields: exampleFields, append: appendExample, remove: removeExample } =
@@ -98,11 +119,19 @@ function CreateProblem() {
     try {
       setIsSubmitting(true);
       setSubmitError(null);
+      if (
+        data.hiddenTestCases.some(testCase => testCase.generatedByGenerator) &&
+        data.referenceSolution[0].completeSolution !== generatedAlgorithmCode
+      ) {
+        setGeneratorError('The C++ reference solution changed after test generation. Regenerate the hidden cases before submitting.');
+        return;
+      }
 
-      // console.log("prob creating ...")
-      // console.log(data);
-      await axiosClient.post('/problem/create', data);
-      // console.log("problem created");
+      const payload = {
+        ...data,
+        hiddenTestCases: data.hiddenTestCases
+      };
+      await axiosClient.post('/problem/create', payload);
       alert('Problem Created Successfully 🚀');
       navigate('/admin');
     } catch (error) {
@@ -114,6 +143,73 @@ function CreateProblem() {
     }
   };
 
+  const handleGenerateTestCases = async () => {
+    const algorithmCode = getValues('referenceSolution.0.completeSolution');
+    if (!algorithmCode?.trim()) {
+      setGeneratorError('Enter the C++ reference solution before generating test cases.');
+      setGeneratorMessage(null);
+      return;
+    }
+
+    const config = {
+      count: Number(generatorConfig.count),
+      seed: generatorConfig.seed.trim() === '' ? null : Number(generatorConfig.seed)
+    };
+    if (generatorType === 'Array') {
+      config.mode = generatorMode;
+      config.n = Number(generatorConfig.n);
+      if (generatorMode === 'random') {
+        config.low = Number(generatorConfig.low);
+        config.high = Number(generatorConfig.high);
+      }
+      config.extraVariables = generatorConfig.arrayExtras.map(variable => ({
+        low: Number(variable.low),
+        high: Number(variable.high)
+      }));
+    } else {
+      config.variableCount = Number(generatorConfig.variableCount);
+      config.variables = generatorConfig.variables.map(variable => ({
+        low: Number(variable.low),
+        high: Number(variable.high)
+      }));
+    }
+
+    const existingCases = getValues('hiddenTestCases') || [];
+    replaceHidden(existingCases.filter(testCase => !testCase.generatedByGenerator));
+    setGeneratedAlgorithmCode(null);
+    setIsGenerating(true);
+    setGeneratorError(null);
+    setGeneratorMessage(null);
+    try {
+      const response = await axiosClient.post('/problem/generate-test-cases', {
+        generator: generatorType,
+        config,
+        algorithmCode
+      });
+      const cases = response.data?.cases;
+      if (!Array.isArray(cases) || cases.length === 0) {
+        throw new Error('The generator returned no test cases.');
+      }
+
+      const currentCases = getValues('hiddenTestCases') || [];
+      const manualCases = currentCases.filter(testCase => !testCase.generatedByGenerator);
+      replaceHidden([
+        ...manualCases,
+        ...cases.map(testCase => ({ ...testCase, generatedByGenerator: true }))
+      ]);
+      setGeneratedAlgorithmCode(algorithmCode);
+      setGeneratorMessage(
+        `Generated ${cases.length} hidden test case${cases.length === 1 ? '' : 's'}. Review them in the Hidden Test Cases section.`
+      );
+    } catch (error) {
+      setGeneratorError(
+        error.response?.data?.message || error.message || 'Failed to generate test cases.'
+      );
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-[#1a1a1a] text-gray-900 dark:text-gray-100 p-10">
       <div className="max-w-6xl mx-auto space-y-8">
@@ -121,6 +217,18 @@ function CreateProblem() {
         <h1 className="text-4xl font-bold text-center text-cyan-700 dark:text-cyan-400 tracking-wide">
           Create New Problem
         </h1>
+
+        <div className="flex flex-col items-center gap-2 -mt-4">
+          <a
+            href="#test-case-generator"
+            className="inline-flex items-center rounded-lg bg-cyan-700 px-5 py-3 font-semibold text-white transition-colors hover:bg-cyan-800"
+          >
+            Go to Test Case Generator
+          </a>
+          <p className="text-center text-sm text-gray-500 dark:text-gray-400">
+            Add your C++ reference solution, then use the generator to create hidden cases.
+          </p>
+        </div>
 
         {submitError && (
           <div className="bg-red-500/20 border border-red-500 p-4 rounded-lg">
@@ -438,7 +546,7 @@ function CreateProblem() {
                     <div className="flex justify-between">
 
                       <span className="text-gray-400">
-                        Hidden Test Case #{index + 1}
+                        {field.generatedByGenerator ? 'Generated Hidden Test Case' : 'Hidden Test Case'} #{index + 1}
                       </span>
 
                       <button
@@ -500,10 +608,264 @@ function CreateProblem() {
 
           </div>
 
+          {/* ---------------- Test Case Generator ---------------- */}
+          <div
+            id="test-case-generator"
+            className="scroll-mt-6 bg-white dark:bg-[#262626] p-6 rounded-xl border border-cyan-700 dark:border-cyan-500 space-y-4"
+          >
+            <h2 className="text-xl font-semibold text-cyan-700 dark:text-cyan-300">
+              Generate Hidden Test Cases
+            </h2>
+            <div className="grid md:grid-cols-2 gap-4">
+              <label className="space-y-2">
+                <span className="block text-sm text-gray-600 dark:text-gray-300">Generator</span>
+                <select
+                  value={generatorType}
+                  onChange={event => setGeneratorType(event.target.value)}
+                  disabled={isGenerating}
+                  className="w-full p-3 bg-gray-100 dark:bg-[#2a2a2a] rounded-lg border border-gray-300 dark:border-[#2f2f2f]"
+                >
+                  <option value="Array">Array</option>
+                  <option value="Variables">Variables</option>
+                </select>
+              </label>
+              {generatorType === 'Array' && (
+                <label className="space-y-2">
+                  <span className="block text-sm text-gray-600 dark:text-gray-300">Array pattern</span>
+                  <select
+                    value={generatorMode}
+                    onChange={event => setGeneratorMode(event.target.value)}
+                    disabled={isGenerating}
+                    className="w-full p-3 bg-gray-100 dark:bg-[#2a2a2a] rounded-lg border border-gray-300 dark:border-[#2f2f2f]"
+                  >
+                    <option value="random">Random values</option>
+                    <option value="permutation-zero">Permutation from zero</option>
+                    <option value="permutation-one">Permutation from one</option>
+                    <option value="single-outlier">Single outlier</option>
+                  </select>
+                </label>
+              )}
+            </div>
+
+            {generatorType === 'Array' && (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {[
+                  ['count', 'Number of cases', '1', '25'],
+                  ['n', 'Maximum array size', '1', '100000']
+                ].map(([name, label, min, max]) => (
+                  <label key={name} className="space-y-2">
+                    <span className="block text-sm text-gray-600 dark:text-gray-300">{label}</span>
+                    <input
+                      type="number"
+                      min={min}
+                      max={max}
+                      value={generatorConfig[name]}
+                      onChange={event => setGeneratorConfig(previous => ({
+                        ...previous,
+                        [name]: event.target.value
+                      }))}
+                      disabled={isGenerating}
+                      className="w-full p-3 bg-gray-100 dark:bg-[#2a2a2a] rounded-lg border border-gray-300 dark:border-[#2f2f2f]"
+                    />
+                  </label>
+                ))}
+
+                {generatorMode === 'random' && ['low', 'high'].map(name => (
+                  <label key={name} className="space-y-2">
+                    <span className="block text-sm text-gray-600 dark:text-gray-300">
+                      {name === 'low' ? 'Minimum value' : 'Maximum value'}
+                    </span>
+                    <input
+                      type="number"
+                      min="-1000000000"
+                      max="1000000000"
+                      value={generatorConfig[name]}
+                      onChange={event => setGeneratorConfig(previous => ({
+                        ...previous,
+                        [name]: event.target.value
+                      }))}
+                      disabled={isGenerating}
+                      className="w-full p-3 bg-gray-100 dark:bg-[#2a2a2a] rounded-lg border border-gray-300 dark:border-[#2f2f2f]"
+                    />
+                  </label>
+                ))}
+
+                <label className="space-y-2">
+                  <span className="block text-sm text-gray-600 dark:text-gray-300">Number of extra variables (k, l, m...)</span>
+                  <input
+                    type="number"
+                    min="0"
+                    max="10"
+                    value={generatorConfig.arrayExtraCount}
+                    onChange={event => {
+                      const count = Math.floor(Math.max(0, Math.min(10, Number(event.target.value) || 0)));
+                      setGeneratorConfig(previous => ({
+                        ...previous,
+                        arrayExtraCount: String(count),
+                        arrayExtras: Array.from({ length: count }, (_, index) =>
+                          previous.arrayExtras[index] || { low: '1', high: '100' }
+                        )
+                      }));
+                    }}
+                    disabled={isGenerating}
+                    className="w-full p-3 bg-gray-100 dark:bg-[#2a2a2a] rounded-lg border border-gray-300 dark:border-[#2f2f2f]"
+                  />
+                </label>
+                {generatorConfig.arrayExtras.map((variable, index) => {
+                  const variableName = ['k', 'l', 'm', 'p', 'q', 'r', 's', 't', 'u', 'v'][index];
+                  return ['low', 'high'].map(bound => (
+                    <label key={`array-${index}-${bound}`} className="space-y-2">
+                      <span className="block text-sm text-gray-600 dark:text-gray-300">
+                        {variableName} {bound === 'low' ? 'minimum' : 'maximum'}
+                      </span>
+                      <input
+                        type="number"
+                        min="-1000000000"
+                        max="1000000000"
+                        value={variable[bound]}
+                        onChange={event => setGeneratorConfig(previous => ({
+                          ...previous,
+                          arrayExtras: previous.arrayExtras.map((item, variableIndex) =>
+                            variableIndex === index
+                              ? { ...item, [bound]: event.target.value }
+                              : item
+                          )
+                        }))}
+                        disabled={isGenerating}
+                        className="w-full p-3 bg-gray-100 dark:bg-[#2a2a2a] rounded-lg border border-gray-300 dark:border-[#2f2f2f]"
+                      />
+                    </label>
+                  ));
+                })}
+
+                <label className="space-y-2">
+                  <span className="block text-sm text-gray-600 dark:text-gray-300">Seed (optional)</span>
+                  <input
+                    type="number"
+                    value={generatorConfig.seed}
+                    onChange={event => setGeneratorConfig(previous => ({
+                      ...previous,
+                      seed: event.target.value
+                    }))}
+                    disabled={isGenerating}
+                    className="w-full p-3 bg-gray-100 dark:bg-[#2a2a2a] rounded-lg border border-gray-300 dark:border-[#2f2f2f]"
+                  />
+                </label>
+              </div>
+            )}
+
+            {generatorType === 'Variables' && (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <label className="space-y-2">
+                  <span className="block text-sm text-gray-600 dark:text-gray-300">Number of cases</span>
+                  <input
+                    type="number"
+                    min="1"
+                    max="25"
+                    value={generatorConfig.count}
+                    onChange={event => setGeneratorConfig(previous => ({
+                      ...previous,
+                      count: event.target.value
+                    }))}
+                    disabled={isGenerating}
+                    className="w-full p-3 bg-gray-100 dark:bg-[#2a2a2a] rounded-lg border border-gray-300 dark:border-[#2f2f2f]"
+                  />
+                </label>
+                <label className="space-y-2">
+                  <span className="block text-sm text-gray-600 dark:text-gray-300">Number of variables</span>
+                  <input
+                    type="number"
+                    min="1"
+                    max="10"
+                    value={generatorConfig.variableCount}
+                    onChange={event => {
+                      const count = Math.floor(Math.max(1, Math.min(10, Number(event.target.value) || 1)));
+                      setGeneratorConfig(previous => ({
+                        ...previous,
+                        variableCount: String(count),
+                        variables: Array.from({ length: count }, (_, index) =>
+                          previous.variables[index] || { low: '1', high: '100' }
+                        )
+                      }));
+                    }}
+                    disabled={isGenerating}
+                    className="w-full p-3 bg-gray-100 dark:bg-[#2a2a2a] rounded-lg border border-gray-300 dark:border-[#2f2f2f]"
+                  />
+                </label>
+                {generatorConfig.variables.map((variable, index) => {
+                  const variableName = ['n', 'm', 'l', 'k', 'p', 'q', 'r', 's', 't', 'u'][index];
+                  return ['low', 'high'].map(bound => (
+                    <label key={`${index}-${bound}`} className="space-y-2">
+                      <span className="block text-sm text-gray-600 dark:text-gray-300">
+                        {variableName} {bound === 'low' ? 'minimum' : 'maximum'}
+                      </span>
+                      <input
+                        type="number"
+                        min="-1000000000"
+                        max="1000000000"
+                        value={variable[bound]}
+                        onChange={event => setGeneratorConfig(previous => ({
+                          ...previous,
+                          variables: previous.variables.map((item, variableIndex) =>
+                            variableIndex === index
+                              ? { ...item, [bound]: event.target.value }
+                              : item
+                          )
+                        }))}
+                        disabled={isGenerating}
+                        className="w-full p-3 bg-gray-100 dark:bg-[#2a2a2a] rounded-lg border border-gray-300 dark:border-[#2f2f2f]"
+                      />
+                    </label>
+                  ));
+                })}
+                <label className="space-y-2">
+                  <span className="block text-sm text-gray-600 dark:text-gray-300">Seed (optional)</span>
+                  <input
+                    type="number"
+                    value={generatorConfig.seed}
+                    onChange={event => setGeneratorConfig(previous => ({
+                      ...previous,
+                      seed: event.target.value
+                    }))}
+                    disabled={isGenerating}
+                    className="w-full p-3 bg-gray-100 dark:bg-[#2a2a2a] rounded-lg border border-gray-300 dark:border-[#2f2f2f]"
+                  />
+                </label>
+              </div>
+            )}
+
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              {generatorType === 'Array'
+                ? 'The array generator creates array inputs using the selected pattern. '
+                : 'The variable generator creates one whitespace-separated input line in the order n, m, l, k, etc. '}
+              The C++ reference solution is compiled and run locally. Generated cases are added to the hidden cases; existing manual hidden cases are kept. Limits: 25 cases and at most 100,000 generated values total; arrays can contain up to 100,000 elements per case.
+            </p>
+            {generatorError && (
+              <div className="bg-red-500/20 border border-red-500 p-3 rounded-lg" role="alert">
+                {generatorError}
+              </div>
+            )}
+            {generatorMessage && (
+              <div className="bg-green-500/20 border border-green-500 p-3 rounded-lg" role="status">
+                {generatorMessage}
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={handleGenerateTestCases}
+              disabled={isGenerating || isSubmitting}
+              className="px-5 py-3 bg-cyan-700 hover:bg-cyan-800 text-white rounded-lg disabled:cursor-not-allowed disabled:opacity-70"
+            >
+              {isGenerating ? (
+                <span className="flex items-center gap-2"><Loader2 className="animate-spin" size={18} />Generating test cases...</span>
+              ) : 'Create Test Cases'}
+            </button>
+          </div>
+
           {/* Submit */}
           <button
             type="submit"
-            disabled={isSubmitting}
+            disabled={isSubmitting || isGenerating}
             className="w-full py-3 bg-[#2f2f2f] hover:bg-[#3a3a3a] text-white rounded-xl font-semibold text-lg transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-70"
           >
             {isSubmitting ? (

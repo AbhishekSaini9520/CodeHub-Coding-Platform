@@ -31,6 +31,7 @@ const ProblemDetail = () => {
     const [runLoading, setRunLoading] = useState(false);
     const [submitLoading, setSubmitLoading] = useState(false);
     const [runResult, setRunResult] = useState(null);
+    const [resultMessage, setResultMessage] = useState(null);
     const [submitResult, setSubmitResult] = useState(null);
     const [showVisualizer, setShowVisualizer] = useState(false);
     const navigate = useNavigate();
@@ -65,6 +66,7 @@ const ProblemDetail = () => {
 
     const handleRun = async () => {
         setRunLoading(true);
+        setResultMessage(null);
         // setRunResult(null);
         try {
             const result = await runCode(id, code, language);
@@ -88,11 +90,12 @@ const ProblemDetail = () => {
 
         setSubmitLoading(true);
         setRunResult(null);
+        setResultMessage(null);
 
         try {
             // console.log("Before Submit");
             const result = await submitCode(id, code, language);
-            // console.log("After Submit");
+            console.log("After Submit", result);
 
             setSubmitResult(result);
             setActiveLeftTab('submissions');
@@ -110,6 +113,16 @@ const ProblemDetail = () => {
         } finally {
             setSubmitLoading(false);
         }
+    };
+
+    const handleSubmissionSelect = (submission) => {
+        const results = Array.isArray(submission.testResults) ? submission.testResults : [];
+        setRunResult(results);
+        setResultMessage(
+            results.length === 0
+                ? 'Detailed test results are unavailable for this submission.'
+                : null
+        );
     };
 
     const handleLanguageChange = (e) => {
@@ -186,7 +199,10 @@ const ProblemDetail = () => {
                                 {activeLeftTab === 'description' ? (
                                     <ProblemDescription problem={problem} />
                                 ) : activeLeftTab === 'submissions' ? (
-                                    <SubmissionsTab problemId={id} />
+                                    <SubmissionsTab
+                                        problemId={id}
+                                        onSelectSubmission={handleSubmissionSelect}
+                                    />
                                 ) : activeLeftTab === 'Editorial' ? (
                                     <Editorial problem={problem}></Editorial>
                                 ) : activeLeftTab === 'discuss' ? (
@@ -220,6 +236,7 @@ const ProblemDetail = () => {
                                     <TestPanel
                                         problem={problem}
                                         runResult={runResult}
+                                        resultMessage={resultMessage}
                                         isRunning={runLoading}
                                     />
                                 </div>

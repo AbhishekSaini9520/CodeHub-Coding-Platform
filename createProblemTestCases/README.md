@@ -78,6 +78,37 @@ file under `Algorithm/` and set `ALGORITHM` to its filename to run it instead.
 
 The project requires Python and a C++17 compiler available as `g++` on `PATH`.
 
+## Generate cases from the admin problem form
+
+The admin-only `POST /problem/generate-test-cases` endpoint invokes `python main.py
+--json` with an `Array` generator config and the admin-entered C++ reference
+solution. It returns generated input/output pairs without writing persistent
+sources or run files. The temporary C++ source and executable are created under
+`Algorithm/` and removed when generation finishes. The backend uses `python` on
+Windows and `python3` elsewhere by default; set `PYTHON_EXECUTABLE` if needed.
+
+The JSON request has this shape:
+
+```json
+{
+  "generator": "Array",
+  "config": {
+    "mode": "random",
+    "count": 5,
+    "n": 100,
+    "low": 1,
+    "high": 1000,
+    "seed": null
+  },
+  "algorithmCode": "#include <iostream> ..."
+}
+```
+
+The admin endpoint applies limits to testcase count, array size, total generated
+values, source size, compilation time, runtime per test case, and output size.
+Generated cases should be treated as hidden test cases. The submitted C++ code is
+compiled and run locally by the backend, so this endpoint must remain admin-only.
+
 ## Project layout
 
 ```text
