@@ -157,13 +157,39 @@ Open the Vite URL, normally `http://localhost:5173`.
 
 ## Screenshots and Demonstration
 
-The repository includes representative UI assets:
+The following screenshots show the main user and administrator workflows:
 
-![CodeHub home page](Frontend/public/homepage.jpg)
+### Home Page
 
-![Problems page](Frontend/src/images/Problems.png)
+![CodeHub home page](docs/screenshots/home-page.png)
 
-![Problem detail background](Frontend/src/images/ProblemBG.jpg)
+### Problems List
+
+![Problems list](docs/screenshots/problems-list.png)
+
+### Problem Description and Compiler
+
+![Problem description and compiler](docs/screenshots/problem-detail-editor.png)
+
+### Submission Result
+
+![Submission result](docs/screenshots/submission-result.png)
+
+### Code Visualizer
+
+![LogicLens code visualizer](docs/screenshots/code-visualizer.png)
+
+### Discussion Tab with Post
+
+![Discussion tab with a post](docs/screenshots/discussion-post.png)
+
+### User Profile Statistics
+
+![User profile statistics](docs/screenshots/user-profile-statistics.png)
+
+### Administrator Panel
+
+![Administrator panel](docs/screenshots/administrator-panel.png)
 
 For a short demonstration, follow the application flow above. A typical recorded demo should show registration/login, problem selection, Monaco editing, Run/Submit output, LogicLens stepping, discussions, and leaderboard/profile views.
 
