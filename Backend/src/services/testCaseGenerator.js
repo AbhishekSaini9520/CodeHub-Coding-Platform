@@ -6,7 +6,6 @@ const GENERATOR_DIR = path.resolve(
     "..",
     "..",
     "..",
-    "createProblemTestCases",
     "createProblemTestCases"
 );
 const MAX_RESPONSE_BYTES = 10 * 1024 * 1024;

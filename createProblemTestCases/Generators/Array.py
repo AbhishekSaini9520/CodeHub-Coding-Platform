@@ -24,6 +24,7 @@ def generate_array(
     low=LOW,
     high=HIGH,
     seed=SEED,
+    value_max_is_array_length=False,
 ):
 
     case_seed = None if seed is None else seed + case_index
@@ -32,6 +33,8 @@ def generate_array(
     n = rng.randint(1, max_size)
 
     if mode == "random":
+        if value_max_is_array_length:
+            return [rng.randint(1, n) for _ in range(n)]
         if low > high:
             raise ValueError("LOW must not exceed HIGH")
 
@@ -62,6 +65,36 @@ def generate_array(
 
     else:
         raise ValueError(f"Invalid MODE: {mode}")
+
+
+def generate_multiple_arrays(
+    case_index,
+    arrays,
+    same_length,
+    shared_length_min,
+    shared_length_max,
+    seed=SEED,
+):
+    case_seed = None if seed is None else seed + case_index
+    rng = random.Random(case_seed)
+
+    if same_length:
+        lengths = [rng.randint(shared_length_min, shared_length_max)] * len(arrays)
+    else:
+        lengths = [
+            rng.randint(array["minLength"], array["maxLength"])
+            for array in arrays
+        ]
+
+    generated_arrays = []
+    for array, length in zip(arrays, lengths):
+        if array["valueMaxMode"] == "array-length":
+            values = [rng.randint(1, length) for _ in range(length)]
+        else:
+            values = [rng.randint(array["low"], array["high"]) for _ in range(length)]
+        generated_arrays.append(values)
+
+    return generated_arrays
 
 
 if N < 1 or COUNT < 1:

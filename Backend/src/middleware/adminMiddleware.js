@@ -5,42 +5,35 @@ const redisClient = require("../config/redis")
 
 const adminMiddleware = async (req, res, next) => {
     try {
-
-        // console.log(req.body);
-        const { token } = req.cookies;
-        // console.log('1');
-
-        if (!token)
-            throw new Error("Token is not Present");
-        // console.log('2');
-        const payload = jwt.verify(token, process.env.JWT_KEY);
-        // console.log('3');
-        const { _id } = payload;
-
-        if (!_id) {
-            throw new Error("Id is missing");
+        const token = req.cookies?.token;
+        if (!token) {
+            return res.status(401).json({ message: "Please sign in to continue." });
         }
-        // console.log('4');
-        if (payload.role != 'admin')
-            throw new Error("Invalid Token");
-        // console.log('5');
-        const result = await User.findOne({ _id });
 
-        if (!result)
-            throw new Error("User does not exist");
-        // console.log('6');
-        // const IsBlocked = await redisClient.exists(`token:${token}`);
-        // if (IsBlocked)
-        //     throw new Error("Invalid Token");
-        // console.log('7');
-        // console.log(result);
-        // console.log(req.body);
+        let payload;
+        try {
+            payload = jwt.verify(token, process.env.JWT_KEY);
+        } catch {
+            return res.status(401).json({ message: "Your session is invalid or expired. Please sign in again." });
+        }
+
+        if (!payload?._id) {
+            return res.status(401).json({ message: "Your session is invalid. Please sign in again." });
+        }
+        const result = await User.findById(payload._id);
+        if (!result) {
+            return res.status(401).json({ message: "The account for this session no longer exists. Please sign in again." });
+        }
+        if (!["admin", "superadmin"].includes(result.role)) {
+            return res.status(403).json({ message: "Admin access is required for this action." });
+        }
+
         req.result = result;
-        // console.log('8');
         next();
     }
     catch (error) {
-        res.status(400).send("Error: " + error.message);
+        console.error("Admin authorization failed:", error.message);
+        res.status(500).json({ message: "Unable to verify admin access." });
     }
 }
 

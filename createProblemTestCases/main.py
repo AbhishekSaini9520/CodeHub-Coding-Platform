@@ -14,6 +14,7 @@ from Generators.Array import (
     HIGH,
     LOW,
     generate_array,
+    generate_multiple_arrays,
 )
 
 
@@ -23,8 +24,9 @@ ALGORITHM_DIR = ROOT / "Algorithm"
 BUILD_DIR = ROOT / "build"
 RUNS_DIR = ROOT / "runs"
 MAX_CASE_COUNT = 25
-MAX_SIZE = 10_000
-MAX_TOTAL_VALUES = 100_000
+MAX_ARRAY_COUNT = 10
+MAX_SIZE = 100_001
+MAX_TOTAL_VALUES = 200_002
 MAX_VALUE = 1_000_000_000
 MAX_SOURCE_BYTES = 64_000
 MAX_OUTPUT_CHARS = 65_536
@@ -54,22 +56,102 @@ def generate_test_cases(request):
         "permutation-zero",
         "permutation-one",
         "single-outlier",
+        "multiple-random",
     }:
         raise ValueError("Invalid array generation mode")
 
     count = _validate_integer(config.get("count"), "count", 1, MAX_CASE_COUNT)
-    max_size = _validate_integer(config.get("n"), "n", 1, MAX_SIZE)
-    total_limit = 2 if mode == "single-outlier" else 1
-    if count * max_size * total_limit > MAX_TOTAL_VALUES:
-        raise ValueError(f"count multiplied by n must not exceed {MAX_TOTAL_VALUES // total_limit}")
+    value_max_is_array_length = False
+    if mode == "multiple-random":
+        array_count = _validate_integer(config.get("arrayCount"), "arrayCount", 2, MAX_ARRAY_COUNT)
+        same_length = config.get("sameLength")
+        if not isinstance(same_length, bool):
+            raise ValueError("sameLength must be a boolean")
 
-    if mode == "random":
-        low = _validate_integer(config.get("low", LOW), "low", -MAX_VALUE, MAX_VALUE)
-        high = _validate_integer(config.get("high", HIGH), "high", -MAX_VALUE, MAX_VALUE)
-        if low > high:
-            raise ValueError("low must not exceed high")
+        arrays_config = config.get("arrays")
+        if not isinstance(arrays_config, list) or len(arrays_config) != array_count:
+            raise ValueError("arrays must contain one configuration for each generated array")
+
+        shared_length_min = None
+        shared_length_max = None
+        if same_length:
+            shared_length_min = _validate_integer(
+                config.get("sharedLengthMin"), "sharedLengthMin", 1, MAX_SIZE
+            )
+            shared_length_max = _validate_integer(
+                config.get("sharedLengthMax"), "sharedLengthMax", 1, MAX_SIZE
+            )
+            if shared_length_min > shared_length_max:
+                raise ValueError("sharedLengthMin must not exceed sharedLengthMax")
+
+        arrays = []
+        maximum_values_per_case = 0
+        for index, array_config in enumerate(arrays_config, start=1):
+            if not isinstance(array_config, dict):
+                raise ValueError(f"Array {index} config must be a JSON object")
+
+            if same_length:
+                length_min = shared_length_min
+                length_max = shared_length_max
+            else:
+                length_min = _validate_integer(
+                    array_config.get("minLength"), f"array {index} minLength", 1, MAX_SIZE
+                )
+                length_max = _validate_integer(
+                    array_config.get("maxLength"), f"array {index} maxLength", 1, MAX_SIZE
+                )
+                if length_min > length_max:
+                    raise ValueError(f"Array {index} minLength must not exceed maxLength")
+
+            value_max_mode = array_config.get("valueMaxMode", "fixed")
+            if value_max_mode not in ("fixed", "array-length"):
+                raise ValueError(f"Array {index} has an invalid valueMaxMode")
+            if value_max_mode == "array-length":
+                low, high = 1, MAX_SIZE
+            else:
+                low = _validate_integer(
+                    array_config.get("low"), f"array {index} low", -MAX_VALUE, MAX_VALUE
+                )
+                high = _validate_integer(
+                    array_config.get("high"), f"array {index} high", -MAX_VALUE, MAX_VALUE
+                )
+                if low > high:
+                    raise ValueError(f"Array {index} low must not exceed high")
+
+            arrays.append({
+                "minLength": length_min,
+                "maxLength": length_max,
+                "low": low,
+                "high": high,
+                "valueMaxMode": value_max_mode,
+            })
+            maximum_values_per_case += length_max
+
+        if count * maximum_values_per_case > MAX_TOTAL_VALUES:
+            raise ValueError(
+                f"number of cases multiplied by the total maximum array lengths "
+                f"must not exceed {MAX_TOTAL_VALUES}"
+            )
     else:
-        low, high = LOW, HIGH
+        max_size = _validate_integer(config.get("n"), "n", 1, MAX_SIZE)
+        total_limit = 2 if mode == "single-outlier" else 1
+        if count * max_size * total_limit > MAX_TOTAL_VALUES:
+            raise ValueError(f"count multiplied by n must not exceed {MAX_TOTAL_VALUES // total_limit}")
+
+        if mode == "random":
+            value_max_mode = config.get("valueMaxMode", "fixed")
+            if value_max_mode not in ("fixed", "array-length"):
+                raise ValueError("Invalid valueMaxMode")
+            if value_max_mode == "array-length":
+                low, high = 1, MAX_SIZE
+                value_max_is_array_length = True
+            else:
+                low = _validate_integer(config.get("low", LOW), "low", -MAX_VALUE, MAX_VALUE)
+                high = _validate_integer(config.get("high", HIGH), "high", -MAX_VALUE, MAX_VALUE)
+                if low > high:
+                    raise ValueError("low must not exceed high")
+        else:
+            low, high = LOW, HIGH
 
     seed = config.get("seed")
     if seed is not None:
@@ -83,15 +165,29 @@ def generate_test_cases(request):
 
     cases = []
     for case_index in range(count):
-        values = generate_array(
-            case_index,
-            mode=mode,
-            max_size=max_size,
-            low=low,
-            high=high,
-            seed=seed,
-        )
-        input_data = f"{len(values)}\n{' '.join(map(str, values))}\n"
+        if mode == "multiple-random":
+            values = generate_multiple_arrays(
+                case_index,
+                arrays,
+                same_length,
+                shared_length_min,
+                shared_length_max,
+                seed,
+            )
+            lengths = " ".join(str(len(array)) for array in values)
+            array_lines = "\n".join(" ".join(map(str, array)) for array in values)
+            input_data = f"{lengths}\n{array_lines}\n"
+        else:
+            values = generate_array(
+                case_index,
+                mode=mode,
+                max_size=max_size,
+                low=low,
+                high=high,
+                seed=seed,
+                value_max_is_array_length=value_max_is_array_length,
+            )
+            input_data = f"{len(values)}\n{' '.join(map(str, values))}\n"
         cases.append({"input": input_data, "output": ""})
 
     compiler = shutil.which("g++")

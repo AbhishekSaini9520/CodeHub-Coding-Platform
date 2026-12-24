@@ -119,6 +119,17 @@ VITE_SOCKET_URL=http://localhost:4000
 
 The frontend currently defaults API requests to `http://localhost:4000` in [Frontend/src/api/axiosInstance.js](Frontend/src/api/axiosInstance.js).
 
+### Initial admin account
+
+Register your account in the frontend first. If the database has no admin or superadmin yet, promote that account from the backend directory:
+
+```powershell
+cd Backend
+npm run admin:promote -- your-email@example.com
+```
+
+The command uses `Backend/.env` and refuses to promote another account if an admin already exists. Refresh the app, or sign out and back in, to refresh the displayed profile. Otherwise, use an existing admin account.
+
 ## Running the Application
 
 ### 1. Start MongoDB and Redis

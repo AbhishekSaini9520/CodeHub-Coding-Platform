@@ -20,9 +20,9 @@ const ProblemDescription = ({ problem }) => {
                 <div key={index} className="space-y-4 mb-6">
                     <h3 className="text-lg font-bold text-gray-900 dark:text-white">Example {index + 1}:</h3>
                     <div className="pl-4 border-l-4 border-gray-700 space-y-2">
-                        <div className="flex gap-2 text-base font-mono">
+                        <div className="space-y-1 text-base font-mono">
                             <span className="font-bold text-gray-900 dark:text-white">Input:</span>
-                            <span className="text-gray-800 dark:text-gray-300">{testCase.input}</span>
+                            <pre className="whitespace-pre-wrap break-words text-gray-800 dark:text-gray-300">{testCase.input}</pre>
                         </div>
                         <div className="flex gap-2 text-base font-mono">
                             <span className="font-bold text-gray-900 dark:text-white">Output:</span>

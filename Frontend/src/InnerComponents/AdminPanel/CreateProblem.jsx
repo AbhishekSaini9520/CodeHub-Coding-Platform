@@ -73,6 +73,15 @@ function CreateProblem() {
     n: '100',
     low: '1',
     high: '1000',
+    randomValueMaxMode: 'fixed',
+    multiArrayCount: '2',
+    sameArrayLength: true,
+    sharedLengthMin: '1',
+    sharedLengthMax: '100',
+    multiArrays: [
+      { minLength: '1', maxLength: '100', valueMaxMode: 'fixed', low: '1', high: '100' },
+      { minLength: '1', maxLength: '100', valueMaxMode: 'fixed', low: '1', high: '100' }
+    ],
     arrayExtraCount: '0',
     arrayExtras: [],
     variableCount: '2',
@@ -157,15 +166,41 @@ function CreateProblem() {
     };
     if (generatorType === 'Array') {
       config.mode = generatorMode;
-      config.n = Number(generatorConfig.n);
-      if (generatorMode === 'random') {
-        config.low = Number(generatorConfig.low);
-        config.high = Number(generatorConfig.high);
+      if (generatorMode === 'multiple-random') {
+        config.arrayCount = Number(generatorConfig.multiArrayCount);
+        config.sameLength = generatorConfig.sameArrayLength;
+        if (generatorConfig.sameArrayLength) {
+          config.sharedLengthMin = Number(generatorConfig.sharedLengthMin);
+          config.sharedLengthMax = Number(generatorConfig.sharedLengthMax);
+        }
+        config.arrays = generatorConfig.multiArrays
+          .slice(0, Number(generatorConfig.multiArrayCount))
+          .map(array => ({
+            ...(generatorConfig.sameArrayLength
+              ? {}
+              : {
+                  minLength: Number(array.minLength),
+                  maxLength: Number(array.maxLength)
+                }),
+              valueMaxMode: array.valueMaxMode,
+              ...(array.valueMaxMode === 'fixed'
+                ? { low: Number(array.low), high: Number(array.high) }
+                : {})
+          }));
+      } else {
+        config.n = Number(generatorConfig.n);
+        if (generatorMode === 'random') {
+          config.valueMaxMode = generatorConfig.randomValueMaxMode;
+          if (generatorConfig.randomValueMaxMode === 'fixed') {
+            config.low = Number(generatorConfig.low);
+            config.high = Number(generatorConfig.high);
+          }
+        }
+        config.extraVariables = generatorConfig.arrayExtras.map(variable => ({
+          low: Number(variable.low),
+          high: Number(variable.high)
+        }));
       }
-      config.extraVariables = generatorConfig.arrayExtras.map(variable => ({
-        low: Number(variable.low),
-        high: Number(variable.high)
-      }));
     } else {
       config.variableCount = Number(generatorConfig.variableCount);
       config.variables = generatorConfig.variables.map(variable => ({
@@ -642,16 +677,183 @@ function CreateProblem() {
                     <option value="permutation-zero">Permutation from zero</option>
                     <option value="permutation-one">Permutation from one</option>
                     <option value="single-outlier">Single outlier</option>
+                    <option value="multiple-random">Multiple random arrays</option>
                   </select>
                 </label>
               )}
             </div>
 
-            {generatorType === 'Array' && (
+            {generatorType === 'Array' && (generatorMode === 'multiple-random' ? (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <label className="space-y-2">
+                  <span className="block text-sm text-gray-600 dark:text-gray-300">Number of cases</span>
+                  <input
+                    type="number"
+                    min="1"
+                    max="25"
+                    value={generatorConfig.count}
+                    onChange={event => setGeneratorConfig(previous => ({
+                      ...previous,
+                      count: event.target.value
+                    }))}
+                    disabled={isGenerating}
+                    className="w-full p-3 bg-gray-100 dark:bg-[#2a2a2a] rounded-lg border border-gray-300 dark:border-[#2f2f2f]"
+                  />
+                </label>
+                <label className="space-y-2">
+                  <span className="block text-sm text-gray-600 dark:text-gray-300">Number of arrays (2-10)</span>
+                  <input
+                    type="number"
+                    min="2"
+                    max="10"
+                    value={generatorConfig.multiArrayCount}
+                    onChange={event => {
+                      const count = Math.floor(Math.max(2, Math.min(10, Number(event.target.value) || 2)));
+                      setGeneratorConfig(previous => ({
+                        ...previous,
+                        multiArrayCount: String(count),
+                        multiArrays: Array.from({ length: count }, (_, index) =>
+                          previous.multiArrays[index] || {
+                            minLength: '1',
+                            maxLength: '100',
+                            valueMaxMode: 'fixed',
+                            low: '1',
+                            high: '100'
+                          }
+                        )
+                      }));
+                    }}
+                    disabled={isGenerating}
+                    className="w-full p-3 bg-gray-100 dark:bg-[#2a2a2a] rounded-lg border border-gray-300 dark:border-[#2f2f2f]"
+                  />
+                </label>
+                <label className="space-y-2">
+                  <span className="block text-sm text-gray-600 dark:text-gray-300">Array lengths</span>
+                  <select
+                    value={generatorConfig.sameArrayLength ? 'same' : 'different'}
+                    onChange={event => setGeneratorConfig(previous => ({
+                      ...previous,
+                      sameArrayLength: event.target.value === 'same'
+                    }))}
+                    disabled={isGenerating}
+                    className="w-full p-3 bg-gray-100 dark:bg-[#2a2a2a] rounded-lg border border-gray-300 dark:border-[#2f2f2f]"
+                  >
+                    <option value="same">Same length</option>
+                    <option value="different">Different lengths</option>
+                  </select>
+                </label>
+                {generatorConfig.sameArrayLength && ['sharedLengthMin', 'sharedLengthMax'].map((name) => (
+                  <label key={name} className="space-y-2">
+                    <span className="block text-sm text-gray-600 dark:text-gray-300">
+                      {name === 'sharedLengthMin' ? 'Minimum length' : 'Maximum length'}
+                    </span>
+                    <input
+                      type="number"
+                      min="1"
+                      max="100001"
+                      value={generatorConfig[name]}
+                      onChange={event => setGeneratorConfig(previous => ({
+                        ...previous,
+                        [name]: event.target.value
+                      }))}
+                      disabled={isGenerating}
+                      className="w-full p-3 bg-gray-100 dark:bg-[#2a2a2a] rounded-lg border border-gray-300 dark:border-[#2f2f2f]"
+                    />
+                  </label>
+                ))}
+                {generatorConfig.multiArrays.slice(0, Number(generatorConfig.multiArrayCount)).map((array, index) => (
+                  <div key={`multi-array-${index}`} className="grid grid-cols-2 gap-3 p-3 rounded-lg border border-gray-300 dark:border-[#3a3a3a]">
+                    <h3 className="col-span-2 font-medium text-cyan-700 dark:text-cyan-300">
+                      Array {index + 1}
+                    </h3>
+                    <label className="col-span-2 space-y-2">
+                      <span className="block text-sm text-gray-600 dark:text-gray-300">Maximum value</span>
+                      <select
+                        value={array.valueMaxMode}
+                        onChange={event => setGeneratorConfig(previous => ({
+                          ...previous,
+                          multiArrays: previous.multiArrays.map((item, arrayIndex) =>
+                            arrayIndex === index
+                              ? { ...item, valueMaxMode: event.target.value }
+                              : item
+                          )
+                        }))}
+                        disabled={isGenerating}
+                        className="w-full p-3 bg-gray-100 dark:bg-[#2a2a2a] rounded-lg border border-gray-300 dark:border-[#2f2f2f]"
+                      >
+                        <option value="fixed">Fixed value range</option>
+                        <option value="array-length">Up to this array's length</option>
+                      </select>
+                    </label>
+                    {!generatorConfig.sameArrayLength && ['minLength', 'maxLength'].map((name) => (
+                      <label key={name} className="space-y-2">
+                        <span className="block text-sm text-gray-600 dark:text-gray-300">
+                          {name === 'minLength' ? 'Minimum length' : 'Maximum length'}
+                        </span>
+                        <input
+                          type="number"
+                          min="1"
+                          max="100001"
+                          value={array[name]}
+                          onChange={event => setGeneratorConfig(previous => ({
+                            ...previous,
+                            multiArrays: previous.multiArrays.map((item, arrayIndex) =>
+                              arrayIndex === index ? { ...item, [name]: event.target.value } : item
+                            )
+                          }))}
+                          disabled={isGenerating}
+                          className="w-full p-3 bg-gray-100 dark:bg-[#2a2a2a] rounded-lg border border-gray-300 dark:border-[#2f2f2f]"
+                        />
+                      </label>
+                    ))}
+                    {array.valueMaxMode === 'fixed' ? (
+                      ['low', 'high'].map((name) => (
+                        <label key={name} className="space-y-2">
+                          <span className="block text-sm text-gray-600 dark:text-gray-300">
+                            {name === 'low' ? 'Minimum value' : 'Maximum value'}
+                          </span>
+                          <input
+                            type="number"
+                            min="-1000000000"
+                            max="1000000000"
+                            value={array[name]}
+                            onChange={event => setGeneratorConfig(previous => ({
+                              ...previous,
+                              multiArrays: previous.multiArrays.map((item, arrayIndex) =>
+                                arrayIndex === index ? { ...item, [name]: event.target.value } : item
+                              )
+                            }))}
+                            disabled={isGenerating}
+                            className="w-full p-3 bg-gray-100 dark:bg-[#2a2a2a] rounded-lg border border-gray-300 dark:border-[#2f2f2f]"
+                          />
+                        </label>
+                      ))
+                    ) : (
+                      <p className="col-span-2 text-sm text-gray-500 dark:text-gray-400">
+                        Values will range from 1 through this array's generated length.
+                      </p>
+                    )}
+                  </div>
+                ))}
+                <label className="space-y-2">
+                  <span className="block text-sm text-gray-600 dark:text-gray-300">Seed (optional)</span>
+                  <input
+                    type="number"
+                    value={generatorConfig.seed}
+                    onChange={event => setGeneratorConfig(previous => ({
+                      ...previous,
+                      seed: event.target.value
+                    }))}
+                    disabled={isGenerating}
+                    className="w-full p-3 bg-gray-100 dark:bg-[#2a2a2a] rounded-lg border border-gray-300 dark:border-[#2f2f2f]"
+                  />
+                </label>
+              </div>
+            ) : (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {[
                   ['count', 'Number of cases', '1', '25'],
-                  ['n', 'Maximum array size', '1', '100000']
+                  ['n', 'Maximum array size', '1', '100001']
                 ].map(([name, label, min, max]) => (
                   <label key={name} className="space-y-2">
                     <span className="block text-sm text-gray-600 dark:text-gray-300">{label}</span>
@@ -670,7 +872,24 @@ function CreateProblem() {
                   </label>
                 ))}
 
-                {generatorMode === 'random' && ['low', 'high'].map(name => (
+                {generatorMode === 'random' && (
+                  <label className="space-y-2">
+                    <span className="block text-sm text-gray-600 dark:text-gray-300">Maximum value</span>
+                    <select
+                      value={generatorConfig.randomValueMaxMode}
+                      onChange={event => setGeneratorConfig(previous => ({
+                        ...previous,
+                        randomValueMaxMode: event.target.value
+                      }))}
+                      disabled={isGenerating}
+                      className="w-full p-3 bg-gray-100 dark:bg-[#2a2a2a] rounded-lg border border-gray-300 dark:border-[#2f2f2f]"
+                    >
+                      <option value="fixed">Fixed value range</option>
+                      <option value="array-length">Up to array length (n)</option>
+                    </select>
+                  </label>
+                )}
+                {generatorMode === 'random' && generatorConfig.randomValueMaxMode === 'fixed' && ['low', 'high'].map(name => (
                   <label key={name} className="space-y-2">
                     <span className="block text-sm text-gray-600 dark:text-gray-300">
                       {name === 'low' ? 'Minimum value' : 'Maximum value'}
@@ -689,6 +908,11 @@ function CreateProblem() {
                     />
                   </label>
                 ))}
+                {generatorMode === 'random' && generatorConfig.randomValueMaxMode === 'array-length' && (
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    Values will range from 1 through the generated array length (n).
+                  </p>
+                )}
 
                 <label className="space-y-2">
                   <span className="block text-sm text-gray-600 dark:text-gray-300">Number of extra variables (k, l, m...)</span>
@@ -752,7 +976,7 @@ function CreateProblem() {
                   />
                 </label>
               </div>
-            )}
+            ))}
 
             {generatorType === 'Variables' && (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -835,10 +1059,12 @@ function CreateProblem() {
             )}
 
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              {generatorType === 'Array'
-                ? 'The array generator creates array inputs using the selected pattern. '
+              {generatorType === 'Array' && generatorMode === 'multiple-random'
+                ? 'Multiple-array inputs put all lengths on the first line, followed by one values line per array. '
+                : generatorType === 'Array'
+                  ? 'The array generator creates array inputs using the selected pattern. '
                 : 'The variable generator creates one whitespace-separated input line in the order n, m, l, k, etc. '}
-              The C++ reference solution is compiled and run locally. Generated cases are added to the hidden cases; existing manual hidden cases are kept. Limits: 25 cases and at most 100,000 generated values total; arrays can contain up to 100,000 elements per case.
+              The C++ reference solution is compiled and run locally. Generated cases are added to the hidden cases; existing manual hidden cases are kept. Limits: 25 cases, up to 10 arrays per case, each with a maximum length of 100,001, and at most 200,002 generated values total.
             </p>
             {generatorError && (
               <div className="bg-red-500/20 border border-red-500 p-3 rounded-lg" role="alert">

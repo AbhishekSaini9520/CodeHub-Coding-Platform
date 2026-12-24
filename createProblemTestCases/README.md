@@ -104,6 +104,47 @@ The JSON request has this shape:
 }
 ```
 
+For multiple random arrays, use `mode: "multiple-random"`. With `sameLength: true`,
+the generator chooses one length from the shared range and uses it for each array.
+With `sameLength: false`, each array's length is chosen independently from its own
+range. Each array can use fixed `low`/`high` value bounds or set
+`valueMaxMode: "array-length"` to generate values from 1 through that array's
+actual generated length (`n`, `m`, etc.). Single-array `random` mode supports the
+same option. The generated input has all lengths on the first line, followed by
+one array per line. For example:
+
+```json
+{
+  "generator": "Array",
+  "config": {
+    "mode": "multiple-random",
+    "count": 5,
+    "arrayCount": 2,
+    "sameLength": false,
+    "arrays": [
+      { "minLength": 2, "maxLength": 5, "valueMaxMode": "array-length" },
+      { "minLength": 3, "maxLength": 6, "low": 20, "high": 50 }
+    ],
+    "seed": null
+  },
+  "algorithmCode": "#include <iostream> ..."
+}
+```
+
+For two generated arrays, an input can look like:
+
+```text
+4 3
+2 8 1 5
+22 49 30
+```
+
+Run the generator tests from this directory with:
+
+```shell
+python -m unittest discover -s tests
+```
+
 The admin endpoint applies limits to testcase count, array size, total generated
 values, source size, compilation time, runtime per test case, and output size.
 Generated cases should be treated as hidden test cases. The submitted C++ code is
@@ -115,6 +156,7 @@ compiled and run locally by the backend, so this endpoint must remain admin-only
 main.py                  Pipeline entry point
 Generators/Array.py      Generator configuration and array-generation functions
 Algorithm/               C++ algorithms; currently contains sum_array.cpp
+tests/                   Test-case generation tests
 build/                   Compiled algorithm executables (generated)
 runs/                    Generated inputs and algorithm outputs (generated)
 README.md                Project instructions
