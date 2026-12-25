@@ -1,0 +1,1076 @@
+{
+ "nodes": [
+  {
+   "id": "changes_log",
+   "label": "CHANGES_LOG.txt",
+   "file_type": "document",
+   "source_file": "CHANGES_LOG.txt",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "code_visualizer_pipeline",
+   "label": "CodeVisualizerPipeline.md",
+   "file_type": "document",
+   "source_file": "CodeVisualizerPipeline.md",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "frontend_readme",
+   "label": "Frontend/README.md",
+   "file_type": "document",
+   "source_file": "Frontend/README.md",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "frontend_index",
+   "label": "Frontend/index.html",
+   "file_type": "code",
+   "source_file": "Frontend/index.html",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "readme",
+   "label": "README.md",
+   "file_type": "document",
+   "source_file": "README.md",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "changes",
+   "label": "changes.txt",
+   "file_type": "document",
+   "source_file": "changes.txt",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "create_problem_test_cases_readme",
+   "label": "createProblemTestCases/README.md",
+   "file_type": "document",
+   "source_file": "createProblemTestCases/README.md",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "visualizer",
+   "label": "visualizer.txt",
+   "file_type": "document",
+   "source_file": "visualizer.txt",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "readme_codehub",
+   "label": "CodeHub",
+   "file_type": "concept",
+   "source_file": "README.md",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "visualizer_logiclens",
+   "label": "LogicLens",
+   "file_type": "concept",
+   "source_file": "visualizer.txt",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "codevisualizerpipeline_code_visualizer",
+   "label": "Code Visualizer",
+   "file_type": "concept",
+   "source_file": "CodeVisualizerPipeline.md",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null,
+   "rationale": "It is an educational transpiler/Web Worker, not a native C++, Java, or Python runtime."
+  },
+  {
+   "id": "changes_log_campusconnect",
+   "label": "CampusConnect",
+   "file_type": "concept",
+   "source_file": "CHANGES_LOG.txt",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "changes_log_discuss_tab",
+   "label": "Discuss Tab",
+   "file_type": "concept",
+   "source_file": "CHANGES_LOG.txt",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "readme_mongodb",
+   "label": "MongoDB",
+   "file_type": "concept",
+   "source_file": "README.md",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "readme_redis",
+   "label": "Redis",
+   "file_type": "concept",
+   "source_file": "README.md",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "readme_express",
+   "label": "Express",
+   "file_type": "concept",
+   "source_file": "README.md",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "readme_mongoose",
+   "label": "Mongoose",
+   "file_type": "concept",
+   "source_file": "README.md",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "readme_judge0",
+   "label": "Judge0",
+   "file_type": "concept",
+   "source_file": "README.md",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "readme_cloudinary",
+   "label": "Cloudinary",
+   "file_type": "concept",
+   "source_file": "README.md",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "codevisualizerpipeline_babel",
+   "label": "Babel",
+   "file_type": "concept",
+   "source_file": "CodeVisualizerPipeline.md",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "readme_monaco_editor",
+   "label": "Monaco Editor",
+   "file_type": "concept",
+   "source_file": "README.md",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "readme_react",
+   "label": "React",
+   "file_type": "concept",
+   "source_file": "README.md",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "readme_vite",
+   "label": "Vite",
+   "file_type": "concept",
+   "source_file": "README.md",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "readme_tailwind_css",
+   "label": "Tailwind CSS",
+   "file_type": "concept",
+   "source_file": "README.md",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "readme_socket_io_client",
+   "label": "Socket.IO Client",
+   "file_type": "concept",
+   "source_file": "README.md",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "readme_node_js",
+   "label": "Node.js",
+   "file_type": "concept",
+   "source_file": "README.md",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "createproblemtestcases_readme_python",
+   "label": "Python",
+   "file_type": "concept",
+   "source_file": "createProblemTestCases/README.md",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "createproblemtestcases_readme_c_17",
+   "label": "C++17",
+   "file_type": "concept",
+   "source_file": "createProblemTestCases/README.md",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "createproblemtestcases_readme_g",
+   "label": "g++",
+   "file_type": "concept",
+   "source_file": "createProblemTestCases/README.md",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "readme_jwt",
+   "label": "JWT",
+   "file_type": "concept",
+   "source_file": "README.md",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "readme_google_oauth",
+   "label": "Google OAuth",
+   "file_type": "concept",
+   "source_file": "README.md",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "frontend_src_visualizer_engine_instrument_instrumentcode",
+   "label": "instrumentCode",
+   "file_type": "code",
+   "source_file": "Frontend/src/visualizer/engine/instrument.js",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "frontend_src_visualizer_simulator_worker_simulator_worker_js",
+   "label": "simulator.worker.js",
+   "file_type": "code",
+   "source_file": "Frontend/src/visualizer/simulator.worker.js",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "frontend_src_visualizer_engine_cpptranspiler_cpptranspiler",
+   "label": "cppTranspiler",
+   "file_type": "code",
+   "source_file": "Frontend/src/visualizer/engine/cppTranspiler.js",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "frontend_src_visualizer_engine_pythontranspiler_pythontranspiler",
+   "label": "pythonTranspiler",
+   "file_type": "code",
+   "source_file": "Frontend/src/visualizer/engine/pythonTranspiler.js",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "frontend_src_visualizer_engine_javatranspiler_javatranspiler",
+   "label": "javaTranspiler",
+   "file_type": "code",
+   "source_file": "Frontend/src/visualizer/engine/javaTranspiler.js",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "backend_src_models_discussion_discussion_model",
+   "label": "discussion model",
+   "file_type": "code",
+   "source_file": "Backend/src/models/discussion.js",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "backend_src_controllers_discussioncontroller_discussioncontroller",
+   "label": "discussionController",
+   "file_type": "code",
+   "source_file": "Backend/src/controllers/discussionController.js",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "backend_src_routes_discussion_discussrouter",
+   "label": "discussRouter",
+   "file_type": "code",
+   "source_file": "Backend/src/routes/discussion.js",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "frontend_src_api_discussion_api_discussion_api_js",
+   "label": "discussion.api.js",
+   "file_type": "code",
+   "source_file": "Frontend/src/api/discussion.api.js",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  },
+  {
+   "id": "frontend_src_pages_problems_components_discusstab_discusstab_jsx",
+   "label": "DiscussTab.jsx",
+   "file_type": "code",
+   "source_file": "Frontend/src/pages/problems/components/DiscussTab.jsx",
+   "source_location": null,
+   "source_url": null,
+   "captured_at": null,
+   "author": null,
+   "contributor": null
+  }
+ ],
+ "edges": [
+  {
+   "source": "readme",
+   "target": "readme_codehub",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme",
+   "target": "readme_monaco_editor",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme",
+   "target": "visualizer_logiclens",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme",
+   "target": "readme_judge0",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme",
+   "target": "readme_mongodb",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme",
+   "target": "readme_redis",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme",
+   "target": "readme_express",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme",
+   "target": "readme_mongoose",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme",
+   "target": "readme_cloudinary",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme",
+   "target": "codevisualizerpipeline_babel",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme",
+   "target": "readme_react",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme",
+   "target": "readme_vite",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme",
+   "target": "readme_tailwind_css",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme",
+   "target": "readme_socket_io_client",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme",
+   "target": "readme_node_js",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme",
+   "target": "readme_jwt",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme",
+   "target": "readme_google_oauth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "visualizer",
+   "target": "visualizer_logiclens",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "visualizer.txt",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "visualizer",
+   "target": "codevisualizerpipeline_code_visualizer",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "visualizer.txt",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "visualizer",
+   "target": "codevisualizerpipeline_babel",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "visualizer.txt",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "code_visualizer_pipeline",
+   "target": "visualizer_logiclens",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "CodeVisualizerPipeline.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "code_visualizer_pipeline",
+   "target": "codevisualizerpipeline_code_visualizer",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "CodeVisualizerPipeline.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "code_visualizer_pipeline",
+   "target": "codevisualizerpipeline_babel",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "CodeVisualizerPipeline.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "changes_log",
+   "target": "changes_log_campusconnect",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "CHANGES_LOG.txt",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "changes_log",
+   "target": "changes_log_discuss_tab",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "CHANGES_LOG.txt",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "frontend_readme",
+   "target": "readme_react",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "Frontend/README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "frontend_readme",
+   "target": "readme_vite",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "Frontend/README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "frontend_readme",
+   "target": "readme_monaco_editor",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "Frontend/README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "frontend_readme",
+   "target": "readme_tailwind_css",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "Frontend/README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "frontend_readme",
+   "target": "readme_socket_io_client",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "Frontend/README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "create_problem_test_cases_readme",
+   "target": "createproblemtestcases_readme_python",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "createProblemTestCases/README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "create_problem_test_cases_readme",
+   "target": "createproblemtestcases_readme_c_17",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "createProblemTestCases/README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "create_problem_test_cases_readme",
+   "target": "createproblemtestcases_readme_g",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "source_file": "createProblemTestCases/README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme_codehub",
+   "target": "readme_monaco_editor",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "confidence_score": 0.85,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme_codehub",
+   "target": "visualizer_logiclens",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "confidence_score": 0.85,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme_codehub",
+   "target": "readme_judge0",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "confidence_score": 0.85,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme_codehub",
+   "target": "readme_mongodb",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "confidence_score": 0.85,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme_codehub",
+   "target": "readme_redis",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "confidence_score": 0.85,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme_codehub",
+   "target": "readme_cloudinary",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "confidence_score": 0.85,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme_codehub",
+   "target": "readme_react",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "confidence_score": 0.85,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme_codehub",
+   "target": "readme_vite",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "confidence_score": 0.85,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme_codehub",
+   "target": "codevisualizerpipeline_babel",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "confidence_score": 0.85,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme_codehub",
+   "target": "readme_node_js",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "confidence_score": 0.85,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme_codehub",
+   "target": "readme_socket_io_client",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "confidence_score": 0.85,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme_codehub",
+   "target": "readme_express",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "confidence_score": 0.85,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme_codehub",
+   "target": "createproblemtestcases_readme_python",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "confidence_score": 0.85,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme_codehub",
+   "target": "createproblemtestcases_readme_c_17",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "confidence_score": 0.85,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme_codehub",
+   "target": "createproblemtestcases_readme_g",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "confidence_score": 0.85,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme_codehub",
+   "target": "readme_jwt",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "confidence_score": 0.85,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "readme_codehub",
+   "target": "readme_google_oauth",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "confidence_score": 0.85,
+   "source_file": "README.md",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "visualizer_logiclens",
+   "target": "codevisualizerpipeline_code_visualizer",
+   "relation": "semantically_similar_to",
+   "confidence": "INFERRED",
+   "confidence_score": 0.9,
+   "source_file": "visualizer.txt",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "backend_src_controllers_discussioncontroller_discussioncontroller",
+   "target": "backend_src_models_discussion_discussion_model",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "confidence_score": 0.85,
+   "source_file": "Backend/src/controllers/discussionController.js",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "frontend_src_api_discussion_api_discussion_api_js",
+   "target": "backend_src_routes_discussion_discussrouter",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "confidence_score": 0.85,
+   "source_file": "Frontend/src/api/discussion.api.js",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "frontend_src_pages_problems_components_discusstab_discusstab_jsx",
+   "target": "frontend_src_api_discussion_api_discussion_api_js",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "confidence_score": 0.85,
+   "source_file": "Frontend/src/pages/problems/components/DiscussTab.jsx",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "frontend_src_pages_problems_components_discusstab_discusstab_jsx",
+   "target": "backend_src_routes_discussion_discussrouter",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "confidence_score": 0.85,
+   "source_file": "Frontend/src/pages/problems/components/DiscussTab.jsx",
+   "source_location": null,
+   "weight": 1.0
+  },
+  {
+   "source": "frontend_src_pages_problems_components_discusstab_discusstab_jsx",
+   "target": "backend_src_controllers_discussioncontroller_discussioncontroller",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "confidence_score": 0.85,
+   "source_file": "Frontend/src/pages/problems/components/DiscussTab.jsx",
+   "source_location": null,
+   "weight": 1.0
+  }
+ ],
+ "hyperedges": [
+  {
+   "id": "visualizer_pipeline_components",
+   "label": "LogicLens/Code Visualizer execution pipeline",
+   "nodes": [
+    "visualizer_logiclens",
+    "codevisualizerpipeline_code_visualizer",
+    "frontend_src_visualizer_engine_instrument_instrumentcode",
+    "frontend_src_visualizer_simulator_worker_simulator_worker_js",
+    "frontend_src_visualizer_engine_cpptranspiler_cpptranspiler",
+    "frontend_src_visualizer_engine_pythontranspiler_pythontranspiler",
+    "frontend_src_visualizer_engine_javatranspiler_javatranspiler"
+   ],
+   "relation": "participate_in",
+   "confidence": "INFERRED",
+   "confidence_score": 0.85,
+   "source_file": "visualizer.txt"
+  },
+  {
+   "id": "discussion_functionality",
+   "label": "CampusConnect discussion functionality",
+   "nodes": [
+    "changes_log_campusconnect",
+    "changes_log_discuss_tab",
+    "backend_src_models_discussion_discussion_model",
+    "frontend_src_pages_problems_components_discusstab_discusstab_jsx"
+   ],
+   "relation": "participate_in",
+   "confidence": "INFERRED",
+   "confidence_score": 0.85,
+   "source_file": "CHANGES_LOG.txt"
+  },
+  {
+   "id": "test_case_generation_stack",
+   "label": "Test-case generation toolchain",
+   "nodes": [
+    "createproblemtestcases_readme_python",
+    "createproblemtestcases_readme_c_17",
+    "createproblemtestcases_readme_g"
+   ],
+   "relation": "form",
+   "confidence": "INFERRED",
+   "confidence_score": 0.75,
+   "source_file": "createProblemTestCases/README.md"
+  }
+ ],
+ "input_tokens": 5869,
+ "output_tokens": 5919,
+ "coverage": {
+  "CHANGES_LOG.txt": 6,
+  "CodeVisualizerPipeline.md": 6,
+  "Frontend/README.md": 6,
+  "Frontend/index.html": 1,
+  "README.md": 50,
+  "changes.txt": 1,
+  "createProblemTestCases/README.md": 8,
+  "visualizer.txt": 7
+ }
+}
